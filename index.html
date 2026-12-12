@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.15</title>
+  <title>CUATRO 3D v1.16</title>
   <style>
     :root {
       --bg: #000000;
@@ -434,6 +434,7 @@
     }
 
     .modal-card {
+      position: relative;
       width: 100%;
       max-width: 470px;
       max-height: 92dvh;
@@ -444,6 +445,34 @@
       padding: 18px 15px;
       text-align: center;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.88);
+    }
+
+    .modal-close-x {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    .modal-close-x.visible {
+      display: inline-flex;
+    }
+
+    .modal-close-x:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #fca5a5;
     }
 
     .modal-icon {
@@ -858,6 +887,10 @@
       gap: 10px;
     }
 
+    .modal-actions.hidden {
+      display: none;
+    }
+
     .modal-actions.single {
       grid-template-columns: 1fr;
     }
@@ -1020,7 +1053,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.15</span>
+              <span class="version-chip" id="hudVersion">v1.16</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1114,7 +1147,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.15</span>
+          <span class="intro-version-pill">v1.16</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1267,6 +1300,7 @@
     <!-- End-of-round / Tournament Modal -->
     <div id="endModal" class="modal-backdrop" role="dialog" aria-modal="true">
       <div class="modal-card">
+        <button id="endModalCloseX" class="modal-close-x" type="button" aria-label="إغلاق">✕</button>
         <div id="endIcon" class="modal-icon">🤖</div>
         <div id="endTitle" class="modal-title">فاز الهاتف!</div>
         <div id="endDesc" class="modal-desc">أكمل الهاتف خط فوز كاملاً قبلك.</div>
@@ -1291,7 +1325,7 @@
           <div id="historyList" class="history-list"></div>
         </div>
 
-        <div class="modal-actions">
+        <div id="endModalActions" class="modal-actions">
           <button id="modalNewRoundBtn" class="btn-primary" data-i18n="newRound">جولة جديدة</button>
           <button id="modalShowBoardBtn" class="btn-secondary" data-i18n="showBoard">عرض اللوحة</button>
         </div>
@@ -1326,7 +1360,7 @@
       try { localStorage.setItem(LOBBY_NAME_STORAGE_KEY, String(name || '').trim()); } catch (_) {}
     }
 
-    const APP_VERSION = 'v1.15';
+    const APP_VERSION = 'v1.16';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1693,6 +1727,7 @@
     let p2pAgreementLocked = false;
     let pendingIncomingProposal = null;
     let lastRecordedOutcomeSnapshot = null;
+    let isResultModalPreviewOnly = false;
 
     let starterPolicy = loadSavedStarterPolicy();
     let lockedStarter = null;
@@ -1814,6 +1849,7 @@
     const pickStarterP2Btn = document.getElementById('pickStarterP2Btn');
     const pickStarterAutoBtn = document.getElementById('pickStarterAutoBtn');
     const endModalEl = document.getElementById('endModal');
+    const endModalCloseX = document.getElementById('endModalCloseX');
     const endIconEl = document.getElementById('endIcon');
     const endTitleEl = document.getElementById('endTitle');
     const endDescEl = document.getElementById('endDesc');
@@ -1824,6 +1860,7 @@
     const reflexSummaryP2El = document.getElementById('reflexSummaryP2');
     const historyListEl = document.getElementById('historyList');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const endModalActionsEl = document.getElementById('endModalActions');
     const modalNewRoundBtn = document.getElementById('modalNewRoundBtn');
     const modalShowBoardBtn = document.getElementById('modalShowBoardBtn');
 
@@ -1864,6 +1901,7 @@
       proposalModalEl.classList.remove('open');
       starterModalEl.classList.remove('open');
       endModalEl.classList.remove('open');
+      isResultModalPreviewOnly = false;
       lastChronoFrameTs = performance.now();
       handleResize();
     }
@@ -2100,6 +2138,25 @@
       syncHud();
     }
 
+    function advanceTournamentToStageIndex(nextStageIdx, { fromRemote = false } = {}) {
+      const clampedIdx = Math.max(0, Math.min(TOURNAMENT_STAGES.length - 1, nextStageIdx));
+      tournamentStageIdx = clampedIdx;
+      tournamentStageRoundPlayed = 0;
+      tournamentPhase = 'playing';
+      closeEndModal();
+      switchBoardSizeInternal(TOURNAMENT_STAGES[tournamentStageIdx]);
+      resetBoard(false);
+      if (!fromRemote && modeSelect.value === 'online') {
+        sendP2pEvent('next-stage', {
+          stageIdx: tournamentStageIdx,
+          stageRoundPlayed: 0,
+          boardSize: TOURNAMENT_STAGES[tournamentStageIdx]
+        });
+      }
+      scheduleAiIfNeeded();
+      syncHud();
+    }
+
     function handleIncomingP2pMessage(data) {
       if (modeSelect.value !== 'online') return;
       if (!data || data.senderId === localPeerId) return;
@@ -2156,6 +2213,14 @@
         const level = getStackHeight(r, c);
         if (level >= boardSize) return;
         placePiece(r, c, { fromRemote: true });
+        return;
+      }
+
+      if (data.type === 'next-stage') {
+        const targetIdx = Number.isInteger(Number(data.stageIdx))
+          ? Number(data.stageIdx)
+          : Math.min(TOURNAMENT_STAGES.length - 1, tournamentStageIdx + 1);
+        advanceTournamentToStageIndex(targetIdx, { fromRemote: true });
         return;
       }
 
@@ -3080,15 +3145,17 @@
         stats2: JSON.parse(JSON.stringify(reflectionStats[2])),
         agg1: JSON.parse(JSON.stringify(tournamentSeriesStats[1])),
         agg2: JSON.parse(JSON.stringify(tournamentSeriesStats[2])),
-        showTournamentOverall,
-        isStageDone: matchFormat === 'tournament' && tournamentPhase === 'stage-done',
-        isTournamentFinished: showTournamentOverall
+        showTournamentOverall
       };
     }
 
     function openLastRecordedResultModal() {
       if (!lastRecordedOutcomeSnapshot) return;
       const snap = lastRecordedOutcomeSnapshot;
+      isResultModalPreviewOnly = true;
+      endModalCloseX.classList.add('visible');
+      endModalActionsEl.classList.add('hidden');
+
       endIconEl.textContent = snap.icon;
       endTitleEl.textContent = snap.title;
       endTitleEl.className = `modal-title ${snap.cls}`.trim();
@@ -3133,14 +3200,6 @@
           <div class="reflex-line">${t('avgRespLabel')}: ${avg2}s</div>
           <div class="reflex-line">${t('totalTimeLabel')}: ${snap.stats2.totalResponseSec.toFixed(1)}s</div>
         `;
-      }
-
-      if (snap.isStageDone) {
-        modalNewRoundBtn.textContent = t('nextStageBtn');
-      } else if (snap.isTournamentFinished) {
-        modalNewRoundBtn.textContent = t('restartTournamentBtn');
-      } else {
-        modalNewRoundBtn.textContent = t('newRound');
       }
 
       renderMatchHistory();
@@ -3259,6 +3318,10 @@
     }
 
     function openEndModal() {
+      isResultModalPreviewOnly = false;
+      endModalCloseX.classList.remove('visible');
+      endModalActionsEl.classList.remove('hidden');
+
       const info = getOutcomeTexts();
       endIconEl.textContent = info.icon;
       endTitleEl.textContent = info.title;
@@ -3269,6 +3332,9 @@
     }
 
     function closeEndModal() {
+      isResultModalPreviewOnly = false;
+      endModalCloseX.classList.remove('visible');
+      endModalActionsEl.classList.remove('hidden');
       endModalEl.classList.remove('open');
       lastChronoFrameTs = performance.now();
     }
@@ -3331,13 +3397,7 @@
 
     function handlePrimaryEndAction() {
       if (matchFormat === 'tournament' && tournamentPhase === 'stage-done') {
-        tournamentStageIdx += 1;
-        tournamentStageRoundPlayed = 0;
-        tournamentPhase = 'playing';
-        switchBoardSizeInternal(TOURNAMENT_STAGES[tournamentStageIdx]);
-        resetBoard(false);
-        scheduleAiIfNeeded();
-        syncHud();
+        advanceTournamentToStageIndex(tournamentStageIdx + 1, { fromRemote: false });
         return;
       }
 
@@ -3409,7 +3469,7 @@
         centerStatusEl.textContent = info.status;
         p1SubEl.textContent = '';
         p2SubEl.textContent = '';
-        if (endModalEl.classList.contains('open')) {
+        if (endModalEl.classList.contains('open') && !isResultModalPreviewOnly) {
           renderMatchScoreboard();
         }
       } else {
@@ -3942,6 +4002,7 @@
 
     infoBtn.addEventListener('click', openIntroModal);
     lastResultBtn.addEventListener('click', openLastRecordedResultModal);
+    endModalCloseX.addEventListener('click', closeEndModal);
     startGameBtn.addEventListener('click', closeIntroModal);
 
     pickModePhoneBtn.addEventListener('click', () => applySelectedGameMode('ai-phone'));
