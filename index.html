@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.14</title>
+  <title>CUATRO 3D v1.15</title>
   <style>
     :root {
       --bg: #000000;
@@ -1020,7 +1020,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.14</span>
+              <span class="version-chip" id="hudVersion">v1.15</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1093,6 +1093,7 @@
 
     <div class="hud-bottom">
       <div class="cam-row">
+        <button id="lastResultBtn" class="cam-btn" data-i18n="lastResultBtn">النتيجة</button>
         <button id="starterBtn" class="cam-btn" data-i18n="chooseStarterBtn">من يبدأ؟</button>
         <button id="panModeBtn" class="cam-btn" title="تحريك اللوحة">↔↕ تحريك</button>
         <button id="viewIsoBtn" class="cam-btn">3D</button>
@@ -1113,7 +1114,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.14</span>
+          <span class="intro-version-pill">v1.15</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1325,7 +1326,7 @@
       try { localStorage.setItem(LOBBY_NAME_STORAGE_KEY, String(name || '').trim()); } catch (_) {}
     }
 
-    const APP_VERSION = 'v1.14';
+    const APP_VERSION = 'v1.15';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1400,6 +1401,7 @@
         hint: 'اسحب للدوران • استخدم وضع التحريك لتحريك الكل • انقر مرتين لتثبيت المكعب',
         viewTop: 'من الأعلى',
         viewSide: 'من الجانب',
+        lastResultBtn: 'النتيجة',
         chooseStarterBtn: 'من يبدأ؟',
         starterTitle: 'من يبدأ اللعبة؟',
         starterDesc: 'حدد من يبدأ قبل انطلاق اللعب؛ بمجرد بدء اللعب يُقفل اختيار البادئ ولا يحق لأي طرف تغييره.',
@@ -1493,6 +1495,7 @@
         hint: 'Glisser pour pivoter • Mode Déplacer pour tout déplacer • Double tap pour poser',
         viewTop: 'Dessus',
         viewSide: 'Côté',
+        lastResultBtn: 'Résultat',
         chooseStarterBtn: 'Qui commence ?',
         starterTitle: 'Qui commence la partie ?',
         starterDesc: 'Définissez qui commence avant le lancement ; une fois la partie lancée, le choix est verrouillé.',
@@ -1586,6 +1589,7 @@
         hint: 'Drag to rotate • Pan mode moves assembly • Tap twice to place cube',
         viewTop: 'Top',
         viewSide: 'Side',
+        lastResultBtn: 'Result',
         chooseStarterBtn: 'Who starts?',
         starterTitle: 'Who starts the game?',
         starterDesc: 'Set who starts before play begins; once started, the starter is locked and cannot be changed.',
@@ -1688,6 +1692,7 @@
     let gameStarted = false;
     let p2pAgreementLocked = false;
     let pendingIncomingProposal = null;
+    let lastRecordedOutcomeSnapshot = null;
 
     let starterPolicy = loadSavedStarterPolicy();
     let lockedStarter = null;
@@ -1745,6 +1750,7 @@
     const modeSelect = document.getElementById('modeSelect');
     const diffSelect = document.getElementById('diffSelect');
     const chronoSelect = document.getElementById('chronoSelect');
+    const lastResultBtn = document.getElementById('lastResultBtn');
     const starterBtn = document.getElementById('starterBtn');
     const p1ColorInput = document.getElementById('p1ColorInput');
     const p2ColorInput = document.getElementById('p2ColorInput');
@@ -1924,7 +1930,7 @@
         gameStarted = true;
         p2pAgreementLocked = false;
         closeAllModalsCleanly();
-        resetBoard(false);
+        resetBoard(false, { skipChronoReset: true });
         negotiationNoticeBoxEl.style.display = 'none';
         openFormatModal();
         syncHud();
@@ -2069,6 +2075,7 @@
       lockedStarter = 1;
       resetBoard(false);
       currentPlayer = 1;
+      resetTurnChrono();
       syncHud();
     }
 
@@ -2153,7 +2160,9 @@
       }
 
       if (data.type === 'reset') {
+        closeEndModal();
         resetBoard(false);
+        scheduleAiIfNeeded();
       }
     }
 
@@ -3049,6 +3058,95 @@
       };
     }
 
+    function captureOutcomeSnapshot() {
+      const info = getOutcomeTexts();
+      const mode = modeSelect.value;
+      const p1Label = t('p1Default');
+      const p2Label = mode === 'ai-phone' ? t('p2Phone')
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? (activeOpponentName || t('p2Online')) : t('p2Pvp')));
+      const showTournamentOverall = matchFormat === 'tournament' && tournamentPhase === 'finished';
+
+      lastRecordedOutcomeSnapshot = {
+        icon: info.icon,
+        title: info.title,
+        cls: info.cls,
+        desc: info.desc,
+        p1Label,
+        p2Label,
+        scoreline: showTournamentOverall
+          ? `${tournamentSeriesStats[1].wins} - ${tournamentSeriesStats[2].wins}`
+          : `${scores.p1} - ${scores.p2}`,
+        stats1: JSON.parse(JSON.stringify(reflectionStats[1])),
+        stats2: JSON.parse(JSON.stringify(reflectionStats[2])),
+        agg1: JSON.parse(JSON.stringify(tournamentSeriesStats[1])),
+        agg2: JSON.parse(JSON.stringify(tournamentSeriesStats[2])),
+        showTournamentOverall,
+        isStageDone: matchFormat === 'tournament' && tournamentPhase === 'stage-done',
+        isTournamentFinished: showTournamentOverall
+      };
+    }
+
+    function openLastRecordedResultModal() {
+      if (!lastRecordedOutcomeSnapshot) return;
+      const snap = lastRecordedOutcomeSnapshot;
+      endIconEl.textContent = snap.icon;
+      endTitleEl.textContent = snap.title;
+      endTitleEl.className = `modal-title ${snap.cls}`.trim();
+      endDescEl.textContent = snap.desc;
+      matchP1LabelEl.textContent = snap.p1Label;
+      matchP2LabelEl.textContent = snap.p2Label;
+      matchScorelineBoxEl.textContent = snap.scoreline;
+
+      if (snap.showTournamentOverall) {
+        const r1 = computeAggregateReflexScore(snap.agg1);
+        const r2 = computeAggregateReflexScore(snap.agg2);
+        const avg1 = snap.agg1.moveCount > 0 ? (snap.agg1.totalResponseSec / snap.agg1.moveCount).toFixed(2) : '0.00';
+        const avg2 = snap.agg2.moveCount > 0 ? (snap.agg2.totalResponseSec / snap.agg2.moveCount).toFixed(2) : '0.00';
+        reflexSummaryP1El.innerHTML = `
+          <div class="reflex-player">${snap.p1Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${r1}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${snap.agg1.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg1}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${snap.agg1.totalResponseSec.toFixed(1)}s</div>
+        `;
+        reflexSummaryP2El.innerHTML = `
+          <div class="reflex-player">${snap.p2Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${r2}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${snap.agg2.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg2}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${snap.agg2.totalResponseSec.toFixed(1)}s</div>
+        `;
+      } else {
+        const avg1 = snap.stats1.moveCount > 0 ? (snap.stats1.totalResponseSec / snap.stats1.moveCount).toFixed(2) : '0.00';
+        const avg2 = snap.stats2.moveCount > 0 ? (snap.stats2.totalResponseSec / snap.stats2.moveCount).toFixed(2) : '0.00';
+        reflexSummaryP1El.innerHTML = `
+          <div class="reflex-player">${snap.p1Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${snap.stats1.reflexScore}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${snap.stats1.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg1}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${snap.stats1.totalResponseSec.toFixed(1)}s</div>
+        `;
+        reflexSummaryP2El.innerHTML = `
+          <div class="reflex-player">${snap.p2Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${snap.stats2.reflexScore}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${snap.stats2.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg2}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${snap.stats2.totalResponseSec.toFixed(1)}s</div>
+        `;
+      }
+
+      if (snap.isStageDone) {
+        modalNewRoundBtn.textContent = t('nextStageBtn');
+      } else if (snap.isTournamentFinished) {
+        modalNewRoundBtn.textContent = t('restartTournamentBtn');
+      } else {
+        modalNewRoundBtn.textContent = t('newRound');
+      }
+
+      renderMatchHistory();
+      endModalEl.classList.add('open');
+    }
+
     function recordRoundHistory(outcome, winnerPlayer = null) {
       const mode = modeSelect.value;
       const p1Label = t('p1Default');
@@ -3222,6 +3320,15 @@
       }
     }
 
+    function triggerNewRoundSync({ fromRemote = false } = {}) {
+      closeEndModal();
+      resetBoard(false);
+      if (!fromRemote && modeSelect.value === 'online') {
+        sendP2pEvent('reset', {});
+      }
+      scheduleAiIfNeeded();
+    }
+
     function handlePrimaryEndAction() {
       if (matchFormat === 'tournament' && tournamentPhase === 'stage-done') {
         tournamentStageIdx += 1;
@@ -3239,11 +3346,7 @@
         return;
       }
 
-      resetBoard(false);
-      if (modeSelect.value === 'online') {
-        sendP2pEvent('reset', {});
-      }
-      scheduleAiIfNeeded();
+      triggerNewRoundSync({ fromRemote: false });
     }
 
     function syncHud() {
@@ -3262,6 +3365,8 @@
       });
 
       boardHintEl.textContent = t('hint');
+
+      lastResultBtn.style.display = lastRecordedOutcomeSnapshot ? 'inline-flex' : 'none';
 
       const lockedByTournament = isTournamentLocked();
       sizeSelect.disabled = lockedByTournament;
@@ -3446,6 +3551,7 @@
         saveScores(scores);
         recordRoundHistory(outcomeState, winInfo.winner);
         handleRoundCompletedInTournament(winInfo.winner);
+        captureOutcomeSnapshot();
         playTone('win');
         syncHud();
         openEndModal();
@@ -3460,6 +3566,7 @@
         saveScores(scores);
         recordRoundHistory('draw', null);
         handleRoundCompletedInTournament(null);
+        captureOutcomeSnapshot();
         syncHud();
         openEndModal();
         return true;
@@ -3574,7 +3681,7 @@
       placePiece(bestMove.r, bestMove.c);
     }
 
-    function resetBoard(promptStarterInPvp = false) {
+    function resetBoard(promptStarterInPvp = false, { skipChronoReset = false } = {}) {
       if (aiTimeoutId) {
         clearTimeout(aiTimeoutId);
         aiTimeoutId = null;
@@ -3597,7 +3704,9 @@
         piecesGroup.remove(item.mesh);
       }
       pieceMeshes = [];
-      resetTurnChrono();
+      if (!skipChronoReset) {
+        resetTurnChrono();
+      }
       syncHud();
 
       if (promptStarterInPvp && gameStarted && canChangeStarterNow()) {
@@ -3832,6 +3941,7 @@
     });
 
     infoBtn.addEventListener('click', openIntroModal);
+    lastResultBtn.addEventListener('click', openLastRecordedResultModal);
     startGameBtn.addEventListener('click', closeIntroModal);
 
     pickModePhoneBtn.addEventListener('click', () => applySelectedGameMode('ai-phone'));
@@ -3974,11 +4084,7 @@
     document.getElementById('viewSideBtn').addEventListener('click', () => applyCameraPreset('side', false));
     document.getElementById('undoBtn').addEventListener('click', undoMove);
     document.getElementById('resetBtn').addEventListener('click', () => {
-      resetBoard(false);
-      if (modeSelect.value === 'online') {
-        sendP2pEvent('reset', {});
-      }
-      scheduleAiIfNeeded();
+      triggerNewRoundSync({ fromRemote: false });
     });
     document.getElementById('clearScoreBtn').addEventListener('click', clearScore);
     modalNewRoundBtn.addEventListener('click', handlePrimaryEndAction);
