@@ -546,25 +546,6 @@
       text-align: start;
     }
 
-    .proposal-banner {
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(96, 165, 250, 0.5);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-      color: #dbeafe;
-      line-height: 1.55;
-      text-align: start;
-    }
-
-    .proposal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
     .rounds-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1161,21 +1142,13 @@
       </div>
     </div>
 
-    <!-- Format & Tournament Rounds Modal (With P2P Mutual Agreement) -->
+    <!-- Format & Tournament Rounds Modal -->
     <div id="formatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formatModalTitle">
       <div class="modal-card">
         <div class="modal-icon">🏆</div>
         <div id="formatModalTitle" class="modal-title intro-title" data-i18n="formatTitle">اختر نمط الجولات</div>
         <div id="formatModalDesc" class="modal-desc" data-i18n="formatDesc">
           ماتش عادي بحرية كاملة، أو مسابقة متدرجة (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) بقفل الحجم والصعوبة والوقت.
-        </div>
-
-        <div id="p2pProposalBox" class="proposal-banner" style="display:none;">
-          <div id="p2pProposalText"></div>
-          <div id="p2pProposalButtons" class="proposal-actions" style="display:none;">
-            <button id="acceptProposalBtn" class="btn-primary" style="height:36px;font-size:12px;">✓ موافق</button>
-            <button id="rejectProposalBtn" class="btn-secondary" style="height:36px;font-size:12px;">✕ رفض / تغيير</button>
-          </div>
         </div>
 
         <div class="tournament-config-box">
@@ -1308,8 +1281,8 @@
         formatTitle: 'اختر نمط الجولات',
         formatDesc: 'ماتش عادي بحرية كاملة، أو مسابقة متدرجة (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) بقفل الحجم والصعوبة والوقت.',
         roundsPerStageTitle: 'عدد الجولات لكل مرحلة في المسابقة:',
-        startTournamentBtn: 'اقتراح / بدء المسابقة',
-        startFreeMatchBtn: 'اقتراح / ماتش عادي',
+        startTournamentBtn: 'ابدأ المسابقة المتدرجة',
+        startFreeMatchBtn: 'ماتش عادي (تحكم حر)',
         modePhone: 'ضد الهاتف',
         modePc: 'ضد الحاسوب',
         modePvp: 'لاعبان',
@@ -1397,8 +1370,8 @@
         formatTitle: 'Choisissez le format',
         formatDesc: 'Match libre ou tournoi progressif (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) avec verrouillage de la taille, difficulté et chrono.',
         roundsPerStageTitle: 'Manches par étape du tournoi :',
-        startTournamentBtn: 'Proposer / Lancer tournoi',
-        startFreeMatchBtn: 'Proposer / Match libre',
+        startTournamentBtn: 'Lancer le tournoi',
+        startFreeMatchBtn: 'Match libre',
         modePhone: 'vs Téléphone',
         modePc: 'vs PC',
         modePvp: '2 Joueurs',
@@ -1486,8 +1459,8 @@
         formatTitle: 'Choose Match Format',
         formatDesc: 'Free match with full freedom, or progressive tournament (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) locking size, difficulty, and timer.',
         roundsPerStageTitle: 'Rounds per tournament stage:',
-        startTournamentBtn: 'Propose / Start Tournament',
-        startFreeMatchBtn: 'Propose / Free Match',
+        startTournamentBtn: 'Start Tournament',
+        startFreeMatchBtn: 'Free Match',
         modePhone: 'vs Phone',
         modePc: 'vs PC',
         modePvp: '2 Players',
@@ -1660,8 +1633,6 @@
     let activeConn = null;
     let activeOpponentName = '';
     let isP2pConnected = false;
-    let localPlayerSlot = 1; // 1 for room host, 2 for joining peer
-    let pendingIncomingProposal = null;
 
     let boardSize = 4;
     let CELL_PITCH = 1.32;
@@ -1742,11 +1713,6 @@
     const roomStatusTextEl = document.getElementById('roomStatusText');
 
     const formatModalEl = document.getElementById('formatModal');
-    const p2pProposalBoxEl = document.getElementById('p2pProposalBox');
-    const p2pProposalTextEl = document.getElementById('p2pProposalText');
-    const p2pProposalButtonsEl = document.getElementById('p2pProposalButtons');
-    const acceptProposalBtn = document.getElementById('acceptProposalBtn');
-    const rejectProposalBtn = document.getElementById('rejectProposalBtn');
     const roundsStage3Input = document.getElementById('roundsStage3Input');
     const roundsStage4Input = document.getElementById('roundsStage4Input');
     const roundsStage6Input = document.getElementById('roundsStage6Input');
@@ -1844,110 +1810,20 @@
         peerInstance = null;
       }
       isP2pConnected = false;
-      pendingIncomingProposal = null;
-    }
-
-    function isLocalP2pTurn() {
-      return modeSelect.value === 'online' && isP2pConnected && currentPlayer === localPlayerSlot;
-    }
-
-    function canActLocallyOnBoard() {
-      if (!gameStarted || gameOver || isAnyModalOpen()) return false;
-      if (modeSelect.value === 'online') {
-        return isLocalP2pTurn();
-      }
-      if (modeSelect.value === 'pvp') return true;
-      return currentPlayer === 1;
-    }
-
-    function formatProposalSummary(proposal) {
-      if (!proposal) return '';
-      if (proposal.matchFormat === 'tournament' && proposal.tournamentConfig) {
-        const cfg = proposal.tournamentConfig;
-        return `مسابقة متدرجة (3×3×3: ${cfg[3]} جولات • 4×4×4: ${cfg[4]} • 6×6×6: ${cfg[6]} • 8×8×8: ${cfg[8]})`;
-      }
-      const sz = Number(proposal.boardSize) || boardSize;
-      return `ماتش عادي حر (${sz}×${sz}×${sz})`;
-    }
-
-    function showNegotiationModal({ fromRemoteName = '', proposal = null, waitingForPeer = false, rejectedByPeer = false }) {
-      closeAllModalsCleanly();
-      formatModalEl.classList.add('open');
-      p2pProposalBoxEl.style.display = 'block';
-
-      if (proposal && fromRemoteName) {
-        pendingIncomingProposal = proposal;
-        p2pProposalTextEl.textContent = `«${fromRemoteName}» اختار: ${formatProposalSummary(proposal)}. واش موافق تبداو بهذا النمط؟`;
-        p2pProposalButtonsEl.style.display = 'grid';
-      } else if (rejectedByPeer) {
-        pendingIncomingProposal = null;
-        p2pProposalTextEl.textContent = `الطرف الآخر رفض الاقتراح السابق؛ يمكنك اختيار نمط آخر وإرسال اقتراح جديد حتى تتفقا.`;
-        p2pProposalButtonsEl.style.display = 'none';
-      } else if (waitingForPeer) {
-        pendingIncomingProposal = null;
-        p2pProposalTextEl.textContent = `تم إرسال اختيارك إلى الطرف الآخر... في انتظار موافقته أو رفضه.`;
-        p2pProposalButtonsEl.style.display = 'none';
-      } else {
-        pendingIncomingProposal = null;
-        p2pProposalTextEl.textContent = `اختر النمط الذي تريده وأرسله للطرف الآخر ليؤكده قبل بدء اللعب.`;
-        p2pProposalButtonsEl.style.display = 'none';
-      }
-      syncHud();
-    }
-
-    function applyAgreedMatchFormat(proposal) {
-      pendingIncomingProposal = null;
-      p2pProposalBoxEl.style.display = 'none';
-      p2pProposalButtonsEl.style.display = 'none';
-
-      if (proposal.matchFormat === 'tournament' && proposal.tournamentConfig) {
-        tournamentConfig = {
-          3: Math.max(1, Math.min(20, parseInt(proposal.tournamentConfig[3], 10) || 1)),
-          4: Math.max(1, Math.min(20, parseInt(proposal.tournamentConfig[4], 10) || 1)),
-          6: Math.max(1, Math.min(20, parseInt(proposal.tournamentConfig[6], 10) || 1)),
-          8: Math.max(1, Math.min(20, parseInt(proposal.tournamentConfig[8], 10) || 1))
-        };
-        matchFormat = 'tournament';
-        tournamentStageIdx = 0;
-        tournamentStageRoundPlayed = 0;
-        tournamentPhase = 'playing';
-        tournamentSeriesStats = {
-          1: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
-          2: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
-          draws: 0
-        };
-        lockedStarter = 1;
-        closeAllModalsCleanly();
-        switchBoardSizeInternal(TOURNAMENT_STAGES[0]);
-        resetBoard(false);
-      } else {
-        matchFormat = 'free';
-        tournamentPhase = 'idle';
-        lockedStarter = 1;
-        closeAllModalsCleanly();
-        const nextSz = Number(proposal.boardSize) || boardSize;
-        if (nextSz !== boardSize) {
-          switchBoardSizeInternal(nextSz);
-        }
-        resetBoard(false);
-      }
-      syncHud();
     }
 
     function bindDataConnection(conn, isHost) {
       activeConn = conn;
-      localPlayerSlot = isHost ? 1 : 2;
       conn.on('open', () => {
         isP2pConnected = true;
         gameStarted = true;
+        closeAllModalsCleanly();
         resetBoard(false);
-        showNegotiationModal({
-          fromRemoteName: '',
-          proposal: null,
-          waitingForPeer: false,
-          rejectedByPeer: false
-        });
-        sendP2pEvent('hello', {});
+        if (isHost) {
+          openFormatModal();
+        } else {
+          centerStatusEl.textContent = 'في انتظار اختيار النمط من الطرف الآخر...';
+        }
         syncHud();
       });
 
@@ -2047,7 +1923,6 @@
           type: eventType,
           senderId: localPeerId,
           senderName: getLocalPlayerDisplayName(),
-          senderSlot: localPlayerSlot,
           boardSize,
           ...payload
         });
@@ -2063,43 +1938,39 @@
         syncHud();
       }
 
-      if (data.type === 'hello') {
-        sendP2pEvent('hello-ack', {});
-        return;
-      }
-
-      if (data.type === 'format-proposal') {
-        const prop = {
-          matchFormat: data.matchFormat === 'tournament' ? 'tournament' : 'free',
-          tournamentConfig: data.tournamentConfig || null,
-          boardSize: Number(data.boardSize) || boardSize
-        };
-        showNegotiationModal({
-          fromRemoteName: data.senderName || t('p2Online'),
-          proposal: prop,
-          waitingForPeer: false,
-          rejectedByPeer: false
-        });
-        return;
-      }
-
-      if (data.type === 'format-agree' && data.proposal) {
-        applyAgreedMatchFormat(data.proposal);
-        return;
-      }
-
-      if (data.type === 'format-reject') {
-        showNegotiationModal({
-          fromRemoteName: '',
-          proposal: null,
-          waitingForPeer: false,
-          rejectedByPeer: true
-        });
+      if (data.type === 'format-select') {
+        closeAllModalsCleanly();
+        if (data.matchFormat === 'tournament' && data.tournamentConfig) {
+          tournamentConfig = {
+            3: Math.max(1, Math.min(20, parseInt(data.tournamentConfig[3], 10) || 1)),
+            4: Math.max(1, Math.min(20, parseInt(data.tournamentConfig[4], 10) || 1)),
+            6: Math.max(1, Math.min(20, parseInt(data.tournamentConfig[6], 10) || 1)),
+            8: Math.max(1, Math.min(20, parseInt(data.tournamentConfig[8], 10) || 1))
+          };
+          matchFormat = 'tournament';
+          tournamentStageIdx = 0;
+          tournamentStageRoundPlayed = 0;
+          tournamentPhase = 'playing';
+          tournamentSeriesStats = {
+            1: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
+            2: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
+            draws: 0
+          };
+          switchBoardSizeInternal(TOURNAMENT_STAGES[0]);
+          resetBoard(false);
+        } else {
+          matchFormat = 'free';
+          tournamentPhase = 'idle';
+          if (Number(data.boardSize) && Number(data.boardSize) !== boardSize) {
+            switchBoardSizeInternal(Number(data.boardSize));
+          }
+          resetBoard(false);
+        }
+        syncHud();
         return;
       }
 
       if (data.type === 'ghost') {
-        if (currentPlayer === localPlayerSlot) return; // Ignore ghost if it's our own turn
         const r = Number(data.r);
         const c = Number(data.c);
         if (!Number.isInteger(r) || !Number.isInteger(c)) return;
@@ -2113,7 +1984,6 @@
       }
 
       if (data.type === 'move') {
-        if (currentPlayer === localPlayerSlot) return; // Only accept remote move when it is remote player's turn
         const r = Number(data.r);
         const c = Number(data.c);
         if (!Number.isInteger(r) || !Number.isInteger(c)) return;
@@ -2133,7 +2003,6 @@
     function disconnectP2pSession() {
       closeP2pConnectionsOnly();
       activeOpponentName = '';
-      localPlayerSlot = 1;
     }
 
     let sharedAudioCtx = null;
@@ -2690,6 +2559,9 @@
     let pieceMeshes = [];
     let activeCameraMode = 'iso';
 
+    // v1.14 entry-turn tracking per round
+    let roundEntryPlayer = 1;
+
     function isTournamentLocked() {
       return matchFormat === 'tournament' && (tournamentPhase === 'playing' || tournamentPhase === 'stage-done');
     }
@@ -2742,10 +2614,6 @@
       roundsStage4Input.value = String(tournamentConfig[4]);
       roundsStage6Input.value = String(tournamentConfig[6]);
       roundsStage8Input.value = String(tournamentConfig[8]);
-      if (modeSelect.value !== 'online') {
-        p2pProposalBoxEl.style.display = 'none';
-        p2pProposalButtonsEl.style.display = 'none';
-      }
       formatModalEl.classList.add('open');
       syncHud();
     }
@@ -2858,7 +2726,6 @@
     function showGhost(r, c, level, { fromRemote = false } = {}) {
       clearGhost();
       if (!gameStarted || gameOver || level >= boardSize) return;
-      if (!fromRemote && !canActLocallyOnBoard()) return;
       pendingTarget = { r, c, level };
       ghostGroup = createPieceMesh(currentPlayer, true);
       ghostGroup.position.copy(cellToWorld(r, c, level));
@@ -2879,21 +2746,12 @@
 
     function startTournamentSeries() {
       const clampRounds = (v) => Math.max(1, Math.min(20, parseInt(v, 10) || 1));
-      const cfg = {
+      tournamentConfig = {
         3: clampRounds(roundsStage3Input.value),
         4: clampRounds(roundsStage4Input.value),
         6: clampRounds(roundsStage6Input.value),
         8: clampRounds(roundsStage8Input.value)
       };
-      tournamentConfig = cfg;
-
-      if (modeSelect.value === 'online' && isP2pConnected) {
-        const proposal = { matchFormat: 'tournament', tournamentConfig: cfg, boardSize: TOURNAMENT_STAGES[0] };
-        sendP2pEvent('format-proposal', proposal);
-        showNegotiationModal({ fromRemoteName: '', proposal: null, waitingForPeer: true, rejectedByPeer: false });
-        return;
-      }
-
       matchFormat = 'tournament';
       tournamentStageIdx = 0;
       tournamentStageRoundPlayed = 0;
@@ -2907,7 +2765,13 @@
       closeFormatModal();
       switchBoardSizeInternal(TOURNAMENT_STAGES[0]);
       resetBoard(false);
-      if (modeSelect.value === 'pvp') {
+      if (modeSelect.value === 'online') {
+        sendP2pEvent('format-select', {
+          matchFormat: 'tournament',
+          tournamentConfig,
+          boardSize
+        });
+      } else if (modeSelect.value === 'pvp') {
         openStarterModal();
       } else {
         scheduleAiIfNeeded();
@@ -2916,19 +2780,17 @@
     }
 
     function startFreeMatchSeries() {
-      if (modeSelect.value === 'online' && isP2pConnected) {
-        const proposal = { matchFormat: 'free', tournamentConfig: null, boardSize };
-        sendP2pEvent('format-proposal', proposal);
-        showNegotiationModal({ fromRemoteName: '', proposal: null, waitingForPeer: true, rejectedByPeer: false });
-        return;
-      }
-
       matchFormat = 'free';
       tournamentPhase = 'idle';
       lockedStarter = null;
       closeFormatModal();
       resetBoard(false);
-      if (modeSelect.value === 'pvp') {
+      if (modeSelect.value === 'online') {
+        sendP2pEvent('format-select', {
+          matchFormat: 'free',
+          boardSize
+        });
+      } else if (modeSelect.value === 'pvp') {
         openStarterModal();
       } else {
         scheduleAiIfNeeded();
@@ -3236,15 +3098,11 @@
       starterBtn.style.opacity = starterAllowed ? '1' : '0.48';
       starterBtn.style.cursor = starterAllowed ? 'pointer' : 'not-allowed';
 
-      if (mode === 'online') {
-        p1NameEl.textContent = localPlayerSlot === 1 ? getLocalPlayerDisplayName() : (activeOpponentName || t('p2Online'));
-        p2NameEl.textContent = localPlayerSlot === 2 ? getLocalPlayerDisplayName() : (activeOpponentName || t('p2Online'));
-      } else {
-        p1NameEl.textContent = t('p1Default');
-        if (mode === 'ai-phone') p2NameEl.textContent = t('p2Phone');
-        else if (mode === 'ai-pc') p2NameEl.textContent = t('p2Pc');
-        else p2NameEl.textContent = t('p2Pvp');
-      }
+      p1NameEl.textContent = mode === 'online' ? getLocalPlayerDisplayName() : t('p1Default');
+      if (mode === 'ai-phone') p2NameEl.textContent = t('p2Phone');
+      else if (mode === 'ai-pc') p2NameEl.textContent = t('p2Pc');
+      else if (mode === 'online') p2NameEl.textContent = activeOpponentName || t('p2Online');
+      else p2NameEl.textContent = t('p2Pvp');
 
       if (pvpBannerP1El) pvpBannerP1El.textContent = `⚪ ${t('p1Default')}`;
       if (pvpBannerP2El) pvpBannerP2El.textContent = `🔴 ${t('p2Pvp')}`;
@@ -3279,21 +3137,12 @@
           centerStatusEl.textContent = t('chooseCol');
         }
 
-        if (mode === 'online') {
-          const isMine = currentPlayer === localPlayerSlot;
-          if (currentPlayer === 1) {
-            p1SubEl.textContent = isMine ? t('yourTurn') : t('waiting');
-            p2SubEl.textContent = isMine ? t('waiting') : t('yourTurn');
-          } else {
-            p1SubEl.textContent = isMine ? t('waiting') : t('yourTurn');
-            p2SubEl.textContent = isMine ? t('yourTurn') : t('waiting');
-          }
-        } else if (currentPlayer === 1) {
+        if (currentPlayer === 1) {
           p1SubEl.textContent = t('yourTurn');
           p2SubEl.textContent = t('waiting');
         } else {
           p1SubEl.textContent = t('waiting');
-          p2SubEl.textContent = mode === 'pvp' ? t('yourTurn') : t('thinking');
+          p2SubEl.textContent = (mode === 'pvp' || mode === 'online') ? t('yourTurn') : t('thinking');
         }
       }
 
@@ -3346,7 +3195,6 @@
 
     function placePiece(r, c, { fromRemote = false } = {}) {
       if (!gameStarted || gameOver) return false;
-      if (!fromRemote && !canActLocallyOnBoard()) return false;
       const level = getStackHeight(r, c);
       if (level >= boardSize) return false;
 
@@ -3556,7 +3404,9 @@
       clearWinHighlight();
       winningLineCoords = null;
       grid = createEmptyGrid();
-      currentPlayer = resolveStarterPlayer();
+      const entryStarter = resolveStarterPlayer();
+      roundEntryPlayer = entryStarter;
+      currentPlayer = entryStarter;
       gameOver = false;
       outcomeState = null;
       history = [];
@@ -3627,6 +3477,10 @@
         }
         currentPlayer = last.player;
         undoneAny = true;
+      }
+
+      if (history.length === 0) {
+        currentPlayer = roundEntryPlayer;
       }
 
       if (undoneAny) {
@@ -3724,7 +3578,9 @@
       if (movedDist > 9) return;
       if (panAssemblyMode) return;
 
-      if (!canActLocallyOnBoard()) return;
+      if (!gameStarted || gameOver) return;
+      if (isAnyModalOpen()) return;
+      if (currentPlayer === 2 && modeSelect.value !== 'pvp' && modeSelect.value !== 'online') return;
 
       const cell = pickCellAtClientPos(downClient.x, downClient.y);
       if (!cell) return;
@@ -3821,19 +3677,6 @@
       openModeModal();
     });
 
-    acceptProposalBtn.addEventListener('click', () => {
-      if (!pendingIncomingProposal) return;
-      const accepted = pendingIncomingProposal;
-      sendP2pEvent('format-agree', { proposal: accepted });
-      applyAgreedMatchFormat(accepted);
-    });
-
-    rejectProposalBtn.addEventListener('click', () => {
-      pendingIncomingProposal = null;
-      sendP2pEvent('format-reject', {});
-      showNegotiationModal({ fromRemoteName: '', proposal: null, waitingForPeer: false, rejectedByPeer: false });
-    });
-
     startTournamentBtn.addEventListener('click', startTournamentSeries);
     startFreeMatchBtn.addEventListener('click', startFreeMatchSeries);
 
@@ -3847,6 +3690,7 @@
       if (!canChangeStarterNow()) return;
       starterPolicy = 1;
       saveStarterPolicy(1);
+      roundEntryPlayer = 1;
       currentPlayer = 1;
       closeStarterModal();
       resetTurnChrono();
@@ -3858,6 +3702,7 @@
       if (!canChangeStarterNow()) return;
       starterPolicy = 2;
       saveStarterPolicy(2);
+      roundEntryPlayer = 2;
       currentPlayer = 2;
       closeStarterModal();
       resetTurnChrono();
@@ -3869,7 +3714,9 @@
       if (!canChangeStarterNow()) return;
       starterPolicy = 'auto';
       saveStarterPolicy('auto');
-      currentPlayer = Math.random() < 0.5 ? 1 : 2;
+      const chosen = Math.random() < 0.5 ? 1 : 2;
+      roundEntryPlayer = chosen;
+      currentPlayer = chosen;
       closeStarterModal();
       resetTurnChrono();
       syncHud();
