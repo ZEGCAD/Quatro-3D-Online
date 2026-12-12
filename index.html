@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.7</title>
+  <title>CUATRO 3D v1.8</title>
   <style>
     :root {
       --bg: #000000;
@@ -580,6 +580,21 @@
       user-select: text;
     }
 
+    .cfg-input {
+      width: 100%;
+      height: 35px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #080b10;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 0 9px;
+      direction: ltr;
+      text-align: left;
+      user-select: text;
+    }
+
     .room-code-box {
       background: rgba(34, 197, 94, 0.08);
       border: 1px solid rgba(34, 197, 94, 0.35);
@@ -946,7 +961,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.7</span>
+              <span class="version-chip" id="hudVersion">v1.8</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1039,7 +1054,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.7</span>
+          <span class="intro-version-pill">v1.8</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1086,6 +1101,17 @@
         </div>
 
         <div class="tournament-config-box">
+          <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px;" data-i18n="sbCfgTitle">إعدادات Supabase (تحفظ محلياً):</div>
+          <label class="round-field" style="margin-bottom:6px;">
+            <span>Project URL</span>
+            <input id="sbUrlInput" class="cfg-input" type="url" placeholder="https://xxxx.supabase.co" />
+          </label>
+          <label class="round-field" style="margin-bottom:8px;">
+            <span>Anon Public Key</span>
+            <input id="sbKeyInput" class="cfg-input" type="password" placeholder="eyJ..." />
+          </label>
+          <button id="saveSbCfgBtn" class="btn-secondary" style="width:100%;height:34px;font-size:12px;margin-bottom:10px;" data-i18n="saveCfgBtn">حفظ الإعدادات</button>
+
           <button id="createRoomBtn" class="btn-primary" style="width:100%;" data-i18n="createRoomBtn">إنشاء غرفة جديدة</button>
 
           <div style="margin-top:12px;">
@@ -1218,10 +1244,36 @@
     /* =========================================================================
        Supabase Realtime Config (Public Anon Key only - never put secret keys here)
        ========================================================================= */
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const SB_CFG_STORAGE_KEY = 'cuatro3d_supabase_cfg_v1';
 
-    const APP_VERSION = 'v1.7';
+    function loadSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CFG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            url: String(parsed.url || '').trim() || DEFAULT_SUPABASE_URL,
+            anonKey: String(parsed.anonKey || '').trim() || DEFAULT_SUPABASE_ANON_KEY
+          };
+        }
+      } catch (_) {}
+      return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
+    }
+
+    function saveSupabaseConfig(url, anonKey) {
+      try {
+        localStorage.setItem(SB_CFG_STORAGE_KEY, JSON.stringify({
+          url: String(url || '').trim(),
+          anonKey: String(anonKey || '').trim()
+        }));
+      } catch (_) {}
+    }
+
+    let supabaseCfg = loadSupabaseConfig();
+
+    const APP_VERSION = 'v1.8';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1247,6 +1299,9 @@
         modeOnline: 'أونلاين',
         onlineTitle: 'اللعب أونلاين',
         onlineDesc: 'أنشئ غرفة جديدة وشارك الكود مع لاعب آخر، أو أدخل كود غرفة موجودة للاتصال الفوري.',
+        sbCfgTitle: 'إعدادات Supabase (تحفظ محلياً):',
+        saveCfgBtn: 'حفظ الإعدادات',
+        cfgSavedMsg: 'تم حفظ إعدادات Supabase بنجاح.',
         createRoomBtn: 'إنشاء غرفة جديدة',
         joinRoomLabel: 'أو أدخل كود الغرفة للانضمام:',
         joinRoomBtn: 'انضمام إلى الغرفة',
@@ -1254,7 +1309,7 @@
         roomCreatedMsg: 'الغرفة جاهزة! شارك هذا الكود مع الخصم وانتظر دخوله:',
         roomJoinedMsg: 'تم الاتصال بالغرفة بنجاح! جاري بدء اللعب...',
         roomWaitingMsg: 'في انتظار انضمام اللاعب الثاني...',
-        onlineConfigMissing: 'يلزم تعمير SUPABASE_URL و SUPABASE_ANON_KEY في الكود لتفعيل الاتصال المباشر عبر الإنترنت.',
+        onlineConfigMissing: 'أدخل Project URL وAnon Public Key ثم اضغط حفظ الإعدادات لتفعيل الأونلاين.',
         onlineInvalidCode: 'أدخل كود غرفة صالح (4 إلى 8 أحرف/أرقام).',
         diffEasy: 'سهل',
         diffMed: 'متوسط',
@@ -1338,6 +1393,9 @@
         modeOnline: 'En ligne',
         onlineTitle: 'Multijoueur en ligne',
         onlineDesc: 'Créez un salon et partagez le code, ou rejoignez un salon existant.',
+        sbCfgTitle: 'Paramètres Supabase (enregistrés localement) :',
+        saveCfgBtn: 'Enregistrer',
+        cfgSavedMsg: 'Paramètres Supabase enregistrés.',
         createRoomBtn: 'Créer un salon',
         joinRoomLabel: 'Ou entrez un code de salon :',
         joinRoomBtn: 'Rejoindre le salon',
@@ -1345,7 +1403,7 @@
         roomCreatedMsg: 'Salon prêt ! Partagez ce code et attendez l’adversaire :',
         roomJoinedMsg: 'Connecté au salon ! Démarrage de la partie...',
         roomWaitingMsg: 'En attente du deuxième joueur...',
-        onlineConfigMissing: 'Renseignez SUPABASE_URL et SUPABASE_ANON_KEY dans le code pour activer le jeu en ligne.',
+        onlineConfigMissing: 'Renseignez Project URL et Anon Public Key puis cliquez Enregistrer.',
         onlineInvalidCode: 'Entrez un code de salon valide (4 à 8 caractères).',
         diffEasy: 'Facile',
         diffMed: 'Moyen',
@@ -1429,6 +1487,9 @@
         modeOnline: 'Online',
         onlineTitle: 'Online Multiplayer',
         onlineDesc: 'Create a room and share the code, or join an existing room code.',
+        sbCfgTitle: 'Supabase Settings (saved locally):',
+        saveCfgBtn: 'Save Settings',
+        cfgSavedMsg: 'Supabase settings saved.',
         createRoomBtn: 'Create Room',
         joinRoomLabel: 'Or enter a room code to join:',
         joinRoomBtn: 'Join Room',
@@ -1436,7 +1497,7 @@
         roomCreatedMsg: 'Room ready! Share this code and wait for opponent:',
         roomJoinedMsg: 'Connected to room! Starting match...',
         roomWaitingMsg: 'Waiting for second player...',
-        onlineConfigMissing: 'Set SUPABASE_URL and SUPABASE_ANON_KEY in the code to enable online play.',
+        onlineConfigMissing: 'Enter Project URL and Anon Public Key, then click Save Settings.',
         onlineInvalidCode: 'Enter a valid room code (4 to 8 letters/numbers).',
         diffEasy: 'Easy',
         diffMed: 'Medium',
@@ -1595,7 +1656,7 @@
     /* Online Realtime State */
     let onlineSocket = null;
     let onlineRoomCode = null;
-    let onlineRole = null; // 'host' | 'guest'
+    let onlineRole = null;
     let onlinePeerConnected = false;
 
     let boardSize = 4;
@@ -1668,6 +1729,9 @@
     const pickModeOnlineBtn = document.getElementById('pickModeOnlineBtn');
 
     const onlineModalEl = document.getElementById('onlineModal');
+    const sbUrlInput = document.getElementById('sbUrlInput');
+    const sbKeyInput = document.getElementById('sbKeyInput');
+    const saveSbCfgBtn = document.getElementById('saveSbCfgBtn');
     const createRoomBtn = document.getElementById('createRoomBtn');
     const joinRoomCodeInput = document.getElementById('joinRoomCodeInput');
     const joinRoomBtn = document.getElementById('joinRoomBtn');
@@ -1716,13 +1780,12 @@
       );
     }
 
-    /* Online helpers & security validation */
     function isOnlineConfigured() {
       return Boolean(
-        SUPABASE_URL &&
-        SUPABASE_ANON_KEY &&
-        SUPABASE_URL.startsWith('https://') &&
-        SUPABASE_ANON_KEY.length > 20
+        supabaseCfg.url &&
+        supabaseCfg.anonKey &&
+        supabaseCfg.url.startsWith('https://') &&
+        supabaseCfg.anonKey.length > 20
       );
     }
 
@@ -1804,7 +1867,7 @@
         if (gameOver) return;
         const level = getStackHeight(r, c);
         if (level < boardSize) {
-          showGhost(r, c, level);
+          showGhost(r, c, level, { fromRemote: true });
         }
         return;
       }
@@ -1840,8 +1903,8 @@
       onlineRoomCode = code;
       onlineRole = role;
 
-      const wsUrl = SUPABASE_URL.replace(/^https:\/\//i, 'wss://') +
-        `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+      const wsUrl = supabaseCfg.url.replace(/^https:\/\//i, 'wss://') +
+        `/realtime/v1/websocket?apikey=${encodeURIComponent(supabaseCfg.anonKey)}&vsn=1.0.0`;
 
       const ws = new WebSocket(wsUrl);
       onlineSocket = ws;
@@ -2470,6 +2533,8 @@
     }
 
     function openOnlineModal() {
+      sbUrlInput.value = supabaseCfg.url || '';
+      sbKeyInput.value = supabaseCfg.anonKey || '';
       roomStatusBoxEl.style.display = 'none';
       onlineModalEl.classList.add('open');
       syncHud();
@@ -3519,6 +3584,17 @@
     pickModePcBtn.addEventListener('click', () => applySelectedGameMode('ai-pc'));
     pickModePvpBtn.addEventListener('click', () => applySelectedGameMode('pvp'));
     pickModeOnlineBtn.addEventListener('click', () => applySelectedGameMode('online'));
+
+    saveSbCfgBtn.addEventListener('click', () => {
+      supabaseCfg = {
+        url: String(sbUrlInput.value || '').trim(),
+        anonKey: String(sbKeyInput.value || '').trim()
+      };
+      saveSupabaseConfig(supabaseCfg.url, supabaseCfg.anonKey);
+      roomStatusBoxEl.style.display = 'block';
+      roomStatusTextEl.textContent = t('cfgSavedMsg');
+      createdRoomCodeDisplayEl.textContent = '';
+    });
 
     createRoomBtn.addEventListener('click', () => {
       const code = generateRoomCode();
