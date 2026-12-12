@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- أيقونة التبويب في المتصفح -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
+<!-- أيقونة الآيفون والآيباد عند الإضافة للشاشة الرئيسية -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+<!-- ربط ملف Manifest الخاص بالتطبيق -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#000000" />
+  <title>CUATRO 3D</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #0c0f14;
+      --card-2: #121720;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-active: rgba(255, 255, 255, 0.42);
+      --text: #f3f6fa;
+      --muted: #9aa6b8;
+      --danger: #d92b2b;
+      --gold: #e6b84c;
+      --p1-color: #f4f6fa;
+      --p2-color: #e53935;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      z-index: 10;
+      padding: 8px 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, #10151e 0%, #0a0d12 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 15px;
+      padding: 7px 11px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn, .pill-select {
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, #171e2b 0%, #10151e 100%);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:hover, .pill-select:hover {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, #1f283a 0%, #141b27 100%);
+    }
+
+    .pill-btn:active, .pill-select:active {
+      transform: scale(0.97);
+    }
+
+    .pill-select option {
+      background: #0c0f14;
+      color: #f3f6fa;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: end;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.15;
+    }
+
+    .x4-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* 3 Score / Status Cards */
+    .cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr 1fr;
+      gap: 7px;
+    }
+
+    .player-card, .center-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 9px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease;
+    }
+
+    .player-card.active-turn {
+      border-color: var(--border-active);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .p-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .p-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .p-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-score {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .p-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 4px;
+    }
+
+    .color-pick-label {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .color-pick-label.p1 { background: var(--p1-color); }
+    .color-pick-label.p2 { background: var(--p2-color); }
+
+    .color-pick-label input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: 30px;
+      height: 30px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .center-card {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+    }
+
+    .center-status {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .center-draw {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 3D Viewport */
+    #viewport-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .board-hint {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+      text-align: center;
+      max-width: 96%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* End-of-round modal */
+    #endModal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #endModal.open {
+      display: flex;
+    }
+
+    .end-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #161b24 0%, #0b0e14 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+    }
+
+    .end-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .end-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ff5a52;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .end-title.win-state {
+      color: #5ee69a;
+    }
+
+    .end-title.draw-state {
+      color: #e6b84c;
+    }
+
+    .end-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .end-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 10px;
+    }
+
+    .end-btn-primary {
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
+      color: #0b0e14;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .end-btn-secondary {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border-active);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom HUD */
+    .hud-bottom {
+      z-index: 10;
+      padding: 4px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cam-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .cam-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .actions-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 7px;
+    }
+
+    .act-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-btn.new-round {
+      background: var(--danger);
+      border-color: rgba(255, 110, 110, 0.55);
+      color: #ffffff;
+    }
+
+    /* Tablet & Desktop wide layout */
+    @media (min-width: 768px) {
+      .hud-top { padding: 12px 18px 6px; gap: 10px; }
+      .top-bar { padding: 8px 14px; border-radius: 16px; }
+      .pill-btn, .pill-select { height: 36px; padding: 0 13px; font-size: 13px; border-radius: 11px; }
+      .brand-title { font-size: 15px; }
+      .brand-sub { font-size: 12px; }
+      .x4-badge { font-size: 12.5px; padding: 4px 8px; }
+      .cards-row { gap: 12px; }
+      .player-card, .center-card { min-height: 76px; padding: 11px 14px; border-radius: 16px; }
+      .p-name { font-size: 14px; }
+      .p-score { font-size: 20px; }
+      .p-sub, .center-draw { font-size: 12px; }
+      .center-status { font-size: 14px; }
+      .color-pick-label { width: 22px; height: 22px; border-radius: 6px; }
+      .board-hint { font-size: 12.5px; bottom: 10px; }
+      .hud-bottom { padding: 6px 18px 14px; gap: 9px; }
+      .cam-btn { height: 36px; padding: 0 15px; font-size: 13px; border-radius: 11px; }
+      .actions-panel { padding: 9px; gap: 10px; border-radius: 16px; }
+      .act-btn { height: 42px; font-size: 14px; border-radius: 12px; }
+    }
+
+    /* Landscape compact phone support */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .hud-top { padding: 5px 8px 2px; gap: 5px; }
+      .player-card, .center-card { min-height: 48px; padding: 5px 8px; }
+      .p-score { font-size: 14px; }
+      .hud-bottom { padding: 2px 8px 6px; gap: 5px; }
+      .act-btn { height: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="hud-top">
+      <div class="top-bar">
+        <div class="top-left">
+          <button id="soundBtn" class="pill-btn" title="Son">🔊</button>
+          <button id="langBtn" class="pill-btn">AR / FR / EN</button>
+          <select id="sizeSelect" class="pill-select" aria-label="Board Size">
+            <option value="3">3×3×3</option>
+            <option value="4" selected>4×4×4</option>
+            <option value="6">6×6×6</option>
+            <option value="8">8×8×8</option>
+          </select>
+          <select id="modeSelect" class="pill-select" aria-label="Mode">
+            <option value="ai-phone" data-i18n="modePhone">ضد الهاتف</option>
+            <option value="ai-pc" data-i18n="modePc">ضد الحاسوب</option>
+            <option value="pvp" data-i18n="modePvp">لاعبان</option>
+          </select>
+          <select id="diffSelect" class="pill-select" aria-label="Difficulty">
+            <option value="easy" data-i18n="diffEasy">سهل</option>
+            <option value="medium" data-i18n="diffMed" selected>متوسط</option>
+            <option value="hard" data-i18n="diffHard">صعب</option>
+          </select>
+        </div>
+
+        <div class="brand-box">
+          <div>
+            <div class="brand-title">CUATRO 3D</div>
+            <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
+          </div>
+          <div class="x4-badge">x4</div>
+        </div>
+      </div>
+
+      <div class="cards-row">
+        <div id="cardP1" class="player-card active-turn">
+          <div class="p-head">
+            <div class="p-name-wrap">
+              <label class="color-pick-label p1" title="P1 Color">
+                <input type="color" id="p1ColorInput" value="#f4f6fa" />
+              </label>
+              <span id="p1Name" class="p-name">أنت</span>
+            </div>
+            <span id="scoreP1" class="p-score">0</span>
+          </div>
+          <div id="p1Sub" class="p-sub">دورك الآن</div>
+        </div>
+
+        <div class="center-card">
+          <div id="centerStatus" class="center-status">اختر عموداً</div>
+          <div id="centerDraw" class="center-draw">تعادل: 0</div>
+        </div>
+
+        <div id="cardP2" class="player-card">
+          <div class="p-head">
+            <div class="p-name-wrap">
+              <label class="color-pick-label p2" title="P2 Color">
+                <input type="color" id="p2ColorInput" value="#e53935" />
+              </label>
+              <span id="p2Name" class="p-name">الهاتف</span>
+            </div>
+            <span id="scoreP2" class="p-score">0</span>
+          </div>
+          <div id="p2Sub" class="p-sub">في الانتظار...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewport-wrap">
+      <div id="boardHint" class="board-hint">اسحب للدوران • استخدم وضع التحريك لتحريك الكل • انقر مرتين لتثبيت المكعب</div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="cam-row">
+        <button id="panModeBtn" class="cam-btn" title="Move / Pan">↔↕ تحريك</button>
+        <button id="viewIsoBtn" class="cam-btn">3D</button>
+        <button id="viewTopBtn" class="cam-btn" data-i18n="viewTop">من الأعلى</button>
+        <button id="viewSideBtn" class="cam-btn" data-i18n="viewSide">من الجانب</button>
+      </div>
+
+      <div class="actions-panel">
+        <button id="undoBtn" class="act-btn" data-i18n="undo">تراجع ↩ (2)</button>
+        <button id="resetBtn" class="act-btn new-round" data-i18n="newRound">جولة جديدة</button>
+        <button id="clearScoreBtn" class="act-btn" data-i18n="clearScore">تصفير</button>
+      </div>
+    </div>
+
+    <!-- End-of-round Modal -->
+    <div id="endModal" role="dialog" aria-modal="true">
+      <div class="end-card">
+        <div id="endIcon" class="end-icon">🤖</div>
+        <div id="endTitle" class="end-title">فاز الهاتف!</div>
+        <div id="endDesc" class="end-desc">أكمل الهاتف خط فوز كاملاً قبلك.</div>
+        <div class="end-actions">
+          <button id="modalNewRoundBtn" class="end-btn-primary" data-i18n="newRound">جولة جديدة</button>
+          <button id="modalShowBoardBtn" class="end-btn-secondary" data-i18n="showBoard">عرض اللوحة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const LANGS = ['ar', 'fr', 'en'];
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        langLabel: 'AR',
+        subtitle: 'أكمل خطاً كاملاً حسب حجم اللوحة',
+        modePhone: 'ضد الهاتف',
+        modePc: 'ضد الحاسوب',
+        modePvp: 'لاعبان',
+        diffEasy: 'سهل',
+        diffMed: 'متوسط',
+        diffHard: 'صعب',
+        p1Default: 'أنت',
+        p2Phone: 'الهاتف',
+        p2Pc: 'الحاسوب',
+        p2Pvp: 'اللاعب 2',
+        yourTurn: 'دورك الآن',
+        waiting: 'في الانتظار...',
+        thinking: 'يفكر...',
+        chooseCol: 'اختر عموداً',
+        ghostConfirm: 'انقر مجدداً للتأكيد',
+        draw: 'تعادل',
+        winP1: 'لقد فزت بالجولة!',
+        winP1Desc: 'تمكنت من إكمال خط فوز كامل ثلاثي الأبعاد!',
+        winP2Phone: 'فاز الهاتف!',
+        winP2PhoneDesc: 'أكمل الهاتف خط فوز كاملاً قبلك.',
+        winP2Pc: 'فاز الحاسوب!',
+        winP2PcDesc: 'أكمل الحاسوب خط فوز كاملاً قبلك.',
+        winPvp1: 'فاز اللاعب 1!',
+        winPvp1Desc: 'أكمل اللاعب 1 خط فوز كاملاً.',
+        winPvp2: 'فاز اللاعب 2!',
+        winPvp2Desc: 'أكمل اللاعب 2 خط فوز كاملاً.',
+        drawDesc: 'امتلأت اللوحة دون اكتمال أي خط فوز.',
+        hint: 'اسحب للدوران • استخدم وضع التحريك لتحريك الكل • انقر مرتين لتثبيت المكعب',
+        viewTop: 'من الأعلى',
+        viewSide: 'من الجانب',
+        undo: 'تراجع ↩',
+        newRound: 'جولة جديدة',
+        clearScore: 'تصفير',
+        showBoard: 'عرض اللوحة'
+      },
+      fr: {
+        dir: 'ltr',
+        langLabel: 'FR',
+        subtitle: 'Alignez une ligne complète selon la taille',
+        modePhone: 'vs Téléphone',
+        modePc: 'vs PC',
+        modePvp: '2 Joueurs',
+        diffEasy: 'Facile',
+        diffMed: 'Moyen',
+        diffHard: 'Difficile',
+        p1Default: 'Joueur 1',
+        p2Phone: 'Téléphone',
+        p2Pc: 'PC',
+        p2Pvp: 'Joueur 2',
+        yourTurn: 'Votre tour',
+        waiting: 'En attente...',
+        thinking: 'Réflexion...',
+        chooseCol: 'Choisir une case',
+        ghostConfirm: 'Retoucher pour valider',
+        draw: 'Égalité',
+        winP1: 'Vous avez gagné !',
+        winP1Desc: 'Vous avez complété une ligne complète !',
+        winP2Phone: 'Le Téléphone a gagné !',
+        winP2PhoneDesc: 'Le Téléphone a complété une ligne complète avant vous.',
+        winP2Pc: 'Le PC a gagné !',
+        winP2PcDesc: 'Le PC a complété une ligne complète avant vous.',
+        winPvp1: 'Joueur 1 gagne !',
+        winPvp1Desc: 'Joueur 1 a complété une ligne complète.',
+        winPvp2: 'Joueur 2 gagne !',
+        winPvp2Desc: 'Joueur 2 a complété une ligne complète.',
+        drawDesc: 'Le plateau est plein sans ligne complète.',
+        hint: 'Tournez au doigt ou souris • 2 touches pour poser le cube',
+        viewTop: 'Dessus',
+        viewSide: 'Côté',
+        undo: 'Annuler ↩',
+        newRound: 'Nouvelle manche',
+        clearScore: 'Reset',
+        showBoard: 'Voir le plateau'
+      },
+      en: {
+        dir: 'ltr',
+        langLabel: 'EN',
+        subtitle: 'Align a full line for the board size',
+        modePhone: 'vs Phone',
+        modePc: 'vs PC',
+        modePvp: '2 Players',
+        diffEasy: 'Easy',
+        diffMed: 'Medium',
+        diffHard: 'Hard',
+        p1Default: 'You',
+        p2Phone: 'Phone',
+        p2Pc: 'PC',
+        p2Pvp: 'Player 2',
+        yourTurn: 'Your turn',
+        waiting: 'Waiting...',
+        thinking: 'Thinking...',
+        chooseCol: 'Pick a spot',
+        ghostConfirm: 'Tap again to confirm',
+        draw: 'Draw',
+        winP1: 'You win!',
+        winP1Desc: 'You completed a full winning line!',
+        winP2Phone: 'Phone wins!',
+        winP2PhoneDesc: 'Phone completed a full line before you.',
+        winP2Pc: 'PC wins!',
+        winP2PcDesc: 'PC completed a full line before you.',
+        winPvp1: 'Player 1 wins!',
+        winPvp1Desc: 'Player 1 completed a full line.',
+        winPvp2: 'Player 2 wins!',
+        winPvp2Desc: 'Player 2 completed a full line.',
+        drawDesc: 'The board is full with no winning line.',
+        hint: 'Drag to orbit • Tap twice to place cube',
+        viewTop: 'Top',
+        viewSide: 'Side',
+        undo: 'Undo ↩',
+        newRound: 'New Round',
+        clearScore: 'Clear',
+        showBoard: 'Show Board'
+      }
+    };
+
+    let langIdx = 0;
+    let soundEnabled = true;
+
+    let boardSize = 4;
+    let CELL_PITCH = 1.32;
+    let CUBE_SIZE = 1.06;
+    let CUBE_HEIGHT = 1.02;
+    const BASE_TOP_Y = 0.24;
+
+    function getWinLength(size = boardSize) {
+      return size;
+    }
+
+    function applyBoardMetrics(size) {
+      boardSize = size;
+      if (size === 3) {
+        CELL_PITCH = 1.44;
+        CUBE_SIZE = 1.16;
+        CUBE_HEIGHT = 1.10;
+      } else if (size === 4) {
+        CELL_PITCH = 1.32;
+        CUBE_SIZE = 1.06;
+        CUBE_HEIGHT = 1.02;
+      } else if (size === 6) {
+        CELL_PITCH = 1.08;
+        CUBE_SIZE = 0.86;
+        CUBE_HEIGHT = 0.82;
+      } else {
+        CELL_PITCH = 0.92;
+        CUBE_SIZE = 0.73;
+        CUBE_HEIGHT = 0.68;
+      }
+      const badgeEl = document.querySelector('.x4-badge');
+      if (badgeEl) badgeEl.textContent = `x${size}`;
+    }
+
+    const wrap = document.getElementById('viewport-wrap');
+    const soundBtn = document.getElementById('soundBtn');
+    const langBtn = document.getElementById('langBtn');
+    const sizeSelect = document.getElementById('sizeSelect');
+    const modeSelect = document.getElementById('modeSelect');
+    const diffSelect = document.getElementById('diffSelect');
+    const p1ColorInput = document.getElementById('p1ColorInput');
+    const p2ColorInput = document.getElementById('p2ColorInput');
+    const p1NameEl = document.getElementById('p1Name');
+    const p2NameEl = document.getElementById('p2Name');
+    const p1SubEl = document.getElementById('p1Sub');
+    const p2SubEl = document.getElementById('p2Sub');
+    const cardP1El = document.getElementById('cardP1');
+    const cardP2El = document.getElementById('cardP2');
+    const centerStatusEl = document.getElementById('centerStatus');
+    const centerDrawEl = document.getElementById('centerDraw');
+    const scoreP1El = document.getElementById('scoreP1');
+    const scoreP2El = document.getElementById('scoreP2');
+    const boardHintEl = document.getElementById('boardHint');
+
+    const endModalEl = document.getElementById('endModal');
+    const endIconEl = document.getElementById('endIcon');
+    const endTitleEl = document.getElementById('endTitle');
+    const endDescEl = document.getElementById('endDesc');
+    const modalNewRoundBtn = document.getElementById('modalNewRoundBtn');
+    const modalShowBoardBtn = document.getElementById('modalShowBoardBtn');
+
+    function t(key) {
+      return I18N[LANGS[langIdx]][key];
+    }
+
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx) {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playTone(kindOrFreq = 'drop', duration = 0.24) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const kind = typeof kindOrFreq === 'string'
+          ? kindOrFreq
+          : (kindOrFreq >= 700 ? 'win' : (kindOrFreq < 460 ? 'preview' : 'drop'));
+
+        if (kind === 'preview') {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(310, now + 0.13);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1800, now);
+          filter.frequency.exponentialRampToValueAtTime(520, now + 0.13);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.065, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+          return;
+        }
+
+        if (kind === 'win') {
+          const notes = [587.33, 880, 1174.66];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const t0 = now + idx * 0.055;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.96, t0 + 0.28);
+
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.06, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.30);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.32);
+          });
+          return;
+        }
+
+        const len = Math.max(0.18, Number(duration) || 0.24);
+        const carrier = ctx.createOscillator();
+        const subDrop = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        carrier.type = 'sine';
+        carrier.frequency.setValueAtTime(920, now);
+        carrier.frequency.exponentialRampToValueAtTime(210, now + len * 0.85);
+
+        subDrop.type = 'triangle';
+        subDrop.frequency.setValueAtTime(260, now);
+        subDrop.frequency.exponentialRampToValueAtTime(92, now + len);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2600, now);
+        filter.frequency.exponentialRampToValueAtTime(420, now + len);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + len);
+
+        carrier.connect(filter);
+        subDrop.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        carrier.start(now);
+        subDrop.start(now);
+        carrier.stop(now + len + 0.02);
+        subDrop.stop(now + len + 0.02);
+      } catch (_) {}
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = null;
+
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    wrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+    controls.minDistance = 6;
+    controls.maxDistance = 38;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.target.set(0, 1.35, 0);
+
+    const worldAssembly = new THREE.Group();
+    scene.add(worldAssembly);
+
+    let panAssemblyMode = false;
+    let isDraggingAssembly = false;
+    let lastDragClient = { x: 0, y: 0 };
+    const panBtnEl = document.getElementById('panModeBtn');
+
+    function updatePanBtnStyle() {
+      if (!panBtnEl) return;
+      panBtnEl.style.borderColor = panAssemblyMode ? '#5ee69a' : '';
+      panBtnEl.style.background = panAssemblyMode ? 'rgba(94, 230, 154, 0.16)' : '';
+    }
+
+    if (panBtnEl) {
+      panBtnEl.addEventListener('click', () => {
+        panAssemblyMode = !panAssemblyMode;
+        controls.enabled = !panAssemblyMode;
+        updatePanBtnStyle();
+      });
+    }
+
+    function shiftWorldAssemblyByScreenDelta(dx, dy) {
+      const dist = Math.max(4, camera.position.distanceTo(controls.target));
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const viewHeight = 2 * dist * Math.tan(fovRad / 2);
+      const rect = renderer.domElement.getBoundingClientRect();
+      const pxHeight = Math.max(1, rect.height);
+      const pxWidth = Math.max(1, rect.width);
+      const worldPerPxY = viewHeight / pxHeight;
+      const worldPerPxX = (viewHeight * camera.aspect) / pxWidth;
+
+      const rightVec = new THREE.Vector3();
+      const upVec = new THREE.Vector3();
+      camera.matrixWorld.extractBasis(rightVec, upVec, new THREE.Vector3());
+
+      worldAssembly.position.addScaledVector(rightVec, dx * worldPerPxX);
+      worldAssembly.position.addScaledVector(upVec, -dy * worldPerPxY);
+    }
+
+    const hemiLight = new THREE.HemisphereLight(0xdce8ff, 0x1b2436, 1.15);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.65);
+    dirLight.position.set(7.5, 13, 8.5);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 35;
+    const d = 6.5;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x7ab8ff, 0.55);
+    rimLight.position.set(-8, 6, -7);
+    scene.add(rimLight);
+
+    const boardGroup = new THREE.Group();
+    worldAssembly.add(boardGroup);
+
+    const piecesGroup = new THREE.Group();
+    worldAssembly.add(piecesGroup);
+
+    const winHighlightGroup = new THREE.Group();
+    worldAssembly.add(winHighlightGroup);
+
+    const pickMeshes = [];
+    let ghostGroup = null;
+    let pendingTarget = null;
+
+    function cellToWorld(r, c, level = 0) {
+      const x = (c - (boardSize - 1) / 2) * CELL_PITCH;
+      const z = (r - (boardSize - 1) / 2) * CELL_PITCH;
+      const y = BASE_TOP_Y + level * CUBE_HEIGHT;
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function createPinGeometry() {
+      const scale = CUBE_SIZE / 1.06;
+      return new THREE.CylinderGeometry(0.085 * scale, 0.085 * scale, 0.16 * scale, 16);
+    }
+
+    function buildCrossTopAssembly(material, isGhost = false) {
+      const g = new THREE.Group();
+      const scale = CUBE_SIZE / 1.06;
+      const halfSpan = CUBE_SIZE * 0.36;
+      const pinGeo = createPinGeometry();
+      const corners = [
+        [-halfSpan, -halfSpan],
+        [halfSpan, -halfSpan],
+        [-halfSpan, halfSpan],
+        [halfSpan, halfSpan]
+      ];
+
+      corners.forEach(([px, pz]) => {
+        const pin = new THREE.Mesh(pinGeo, material);
+        pin.position.set(px, 0.08 * scale, pz);
+        if (!isGhost) {
+          pin.castShadow = true;
+          pin.receiveShadow = true;
+        }
+        g.add(pin);
+      });
+
+      const diagLen = Math.hypot(halfSpan * 2, halfSpan * 2);
+      const strutGeo = new THREE.BoxGeometry(0.065 * scale, 0.14 * scale, diagLen);
+
+      const strutA = new THREE.Mesh(strutGeo, material);
+      strutA.position.set(0, 0.07 * scale, 0);
+      strutA.rotation.y = Math.PI / 4;
+      if (!isGhost) {
+        strutA.castShadow = true;
+        strutA.receiveShadow = true;
+      }
+      g.add(strutA);
+
+      const strutB = new THREE.Mesh(strutGeo, material);
+      strutB.position.set(0, 0.07 * scale, 0);
+      strutB.rotation.y = -Math.PI / 4;
+      if (!isGhost) {
+        strutB.castShadow = true;
+        strutB.receiveShadow = true;
+      }
+      g.add(strutB);
+
+      return g;
+    }
+
+    function clearBoardGroup() {
+      while (boardGroup.children.length > 0) {
+        boardGroup.remove(boardGroup.children[0]);
+      }
+      pickMeshes.length = 0;
+    }
+
+    function buildBoard() {
+      clearBoardGroup();
+      const baseSpan = boardSize * CELL_PITCH + 0.55;
+      const baseMat = new THREE.MeshStandardMaterial({
+        color: 0x1e2b40,
+        roughness: 0.45,
+        metalness: 0.25
+      });
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: 0x354b6e,
+        roughness: 0.35,
+        metalness: 0.4
+      });
+
+      const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(baseSpan, BASE_TOP_Y, baseSpan), baseMat);
+      baseMesh.position.set(0, BASE_TOP_Y / 2, 0);
+      baseMesh.receiveShadow = true;
+      baseMesh.castShadow = true;
+      boardGroup.add(baseMesh);
+
+      const rimMesh = new THREE.Mesh(new THREE.BoxGeometry(baseSpan + 0.12, 0.08, baseSpan + 0.12), trimMat);
+      rimMesh.position.set(0, 0.04, 0);
+      rimMesh.receiveShadow = true;
+      boardGroup.add(rimMesh);
+
+      const hitGeo = new THREE.BoxGeometry(CELL_PITCH * 0.96, 0.35, CELL_PITCH * 0.96);
+      const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          const pos = cellToWorld(r, c, 0);
+
+          const socketPins = buildCrossTopAssembly(trimMat, false);
+          socketPins.position.set(pos.x, BASE_TOP_Y, pos.z);
+          boardGroup.add(socketPins);
+
+          const hitBox = new THREE.Mesh(hitGeo, hitMat);
+          hitBox.position.set(pos.x, BASE_TOP_Y + 0.12, pos.z);
+          hitBox.userData = { r, c };
+          boardGroup.add(hitBox);
+          pickMeshes.push(hitBox);
+        }
+      }
+    }
+
+    function createPieceMesh(player, isGhost = false) {
+      const hexColor = player === 1 ? p1ColorInput.value : p2ColorInput.value;
+      const colorNum = new THREE.Color(hexColor);
+
+      const mat = isGhost
+        ? new THREE.MeshStandardMaterial({
+            color: colorNum,
+            transparent: true,
+            opacity: 0.42,
+            roughness: 0.25,
+            metalness: 0.1,
+            depthWrite: false
+          })
+        : new THREE.MeshStandardMaterial({
+            color: colorNum,
+            roughness: 0.3,
+            metalness: 0.12
+          });
+
+      const piece = new THREE.Group();
+      const topPad = Math.max(0.10, CUBE_HEIGHT * 0.14);
+      const bodyH = CUBE_HEIGHT - topPad;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(CUBE_SIZE, bodyH, CUBE_SIZE), mat);
+      body.position.set(0, bodyH / 2, 0);
+      if (!isGhost) {
+        body.castShadow = true;
+        body.receiveShadow = true;
+      }
+      piece.add(body);
+
+      const topCross = buildCrossTopAssembly(mat, isGhost);
+      topCross.position.set(0, bodyH, 0);
+      piece.add(topCross);
+
+      return piece;
+    }
+
+    function generateWinLines(n) {
+      const winLen = getWinLength(n);
+      const lines = [];
+      const dirs = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            if (dr === 0 && dc === 0 && dz === 0) continue;
+            dirs.push([dr, dc, dz]);
+          }
+        }
+      }
+      const seen = new Set();
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          for (let z = 0; z < n; z++) {
+            for (const [dr, dc, dz] of dirs) {
+              const endR = r + dr * (winLen - 1);
+              const endC = c + dc * (winLen - 1);
+              const endZ = z + dz * (winLen - 1);
+              if (endR >= 0 && endR < n && endC >= 0 && endC < n && endZ >= 0 && endZ < n) {
+                const coords = [];
+                for (let k = 0; k < winLen; k++) {
+                  coords.push([r + dr * k, c + dc * k, z + dz * k]);
+                }
+                const fwdKey = coords.map(pt => pt.join(',')).join('|');
+                const revKey = [...coords].reverse().map(pt => pt.join(',')).join('|');
+                if (!seen.has(fwdKey) && !seen.has(revKey)) {
+                  seen.add(fwdKey);
+                  lines.push(coords);
+                }
+              }
+            }
+          }
+        }
+      }
+      return lines;
+    }
+
+    let WIN_LINES = generateWinLines(boardSize);
+    buildBoard();
+
+    let grid = createEmptyGrid();
+    let currentPlayer = 1;
+    let gameOver = false;
+    let outcomeState = null;
+    let winningLineCoords = null;
+    const MAX_UNDOS_PER_PLAYER = 2;
+    let history = [];
+    let undoRemaining = { 1: MAX_UNDOS_PER_PLAYER, 2: MAX_UNDOS_PER_PLAYER };
+    let scores = { p1: 0, p2: 0, draw: 0 };
+    let pieceMeshes = [];
+    let activeCameraMode = 'iso';
+
+    function createEmptyGrid() {
+      return Array.from({ length: boardSize }, () =>
+        Array.from({ length: boardSize }, () => Array(boardSize).fill(0))
+      );
+    }
+
+    function getStackHeight(r, c) {
+      let h = 0;
+      while (h < boardSize && grid[r][c][h] !== 0) h++;
+      return h;
+    }
+
+    function clearGhost() {
+      pendingTarget = null;
+      if (ghostGroup) {
+        worldAssembly.remove(ghostGroup);
+        ghostGroup = null;
+      }
+    }
+
+    let winningCubeKeys = new Set();
+
+    function getWinningHighlightHex() {
+      const p1Hex = p1ColorInput.value.toLowerCase();
+      const p2Hex = p2ColorInput.value.toLowerCase();
+      if (p1Hex !== '#ffd54f' && p2Hex !== '#ffd54f' && p1Hex !== '#f4c430' && p2Hex !== '#f4c430') {
+        return '#ffd54f';
+      }
+      if (p1Hex !== '#00e5ff' && p2Hex !== '#00e5ff') {
+        return '#00e5ff';
+      }
+      return '#76ff03';
+    }
+
+    function clonePieceMaterialWithColor(origMat, colorObj, isWinCube, winColor) {
+      const mat = origMat.clone();
+      mat.color.copy(colorObj);
+      if (isWinCube && mat.emissive) {
+        mat.emissive.copy(winColor);
+        mat.emissiveIntensity = 0.24;
+      } else if (mat.emissive) {
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+      }
+      mat.needsUpdate = true;
+      return mat;
+    }
+
+    function applyWinningCubeColors() {
+      const winHex = getWinningHighlightHex();
+      const winColor = new THREE.Color(winHex);
+
+      for (const item of pieceMeshes) {
+        const key = `${item.r},${item.c},${item.level}`;
+        const isWinCube = winningCubeKeys.has(key);
+        const baseHex = item.player === 1 ? p1ColorInput.value : p2ColorInput.value;
+        const targetColor = isWinCube ? winColor : new THREE.Color(baseHex);
+
+        const sharedMatCache = new Map();
+        item.mesh.traverse(child => {
+          if (child.isMesh && child.material) {
+            const orig = child.material;
+            if (!sharedMatCache.has(orig)) {
+              sharedMatCache.set(orig, clonePieceMaterialWithColor(orig, targetColor, isWinCube, winColor));
+            }
+            child.material = sharedMatCache.get(orig);
+          }
+        });
+      }
+    }
+
+    function clearWinHighlight() {
+      winningCubeKeys.clear();
+      while (winHighlightGroup.children.length > 0) {
+        winHighlightGroup.remove(winHighlightGroup.children[0]);
+      }
+    }
+
+    function showWinHighlight(line, winner) {
+      clearWinHighlight();
+      if (!line || line.length < getWinLength(boardSize)) return;
+      for (const [r, c, z] of line) {
+        winningCubeKeys.add(`${r},${c},${z}`);
+      }
+      applyWinningCubeColors();
+    }
+
+    function showGhost(r, c, level) {
+      clearGhost();
+      if (gameOver || level >= boardSize) return;
+      pendingTarget = { r, c, level };
+      ghostGroup = createPieceMesh(currentPlayer, true);
+      ghostGroup.position.copy(cellToWorld(r, c, level));
+      worldAssembly.add(ghostGroup);
+      playTone('preview');
+      syncHud();
+    }
+
+    function getOutcomeTexts() {
+      const mode = modeSelect.value;
+      if (outcomeState === 'win-p1') {
+        return {
+          status: t('winP1'),
+          title: t('winP1'),
+          desc: t('winP1Desc'),
+          icon: '🏆',
+          cls: 'win-state'
+        };
+      }
+      if (outcomeState === 'win-p2') {
+        if (mode === 'pvp') {
+          return {
+            status: t('winPvp2'),
+            title: t('winPvp2'),
+            desc: t('winPvp2Desc'),
+            icon: '🏆',
+            cls: 'win-state'
+          };
+        }
+        if (mode === 'ai-pc') {
+          return {
+            status: t('winP2Pc'),
+            title: t('winP2Pc'),
+            desc: t('winP2PcDesc'),
+            icon: '💻',
+            cls: ''
+          };
+        }
+        return {
+          status: t('winP2Phone'),
+          title: t('winP2Phone'),
+          desc: t('winP2PhoneDesc'),
+          icon: '🤖',
+          cls: ''
+        };
+      }
+      return {
+        status: t('draw'),
+        title: t('draw'),
+        desc: t('drawDesc'),
+        icon: '🤝',
+        cls: 'draw-state'
+      };
+    }
+
+    function openEndModal() {
+      const info = getOutcomeTexts();
+      endIconEl.textContent = info.icon;
+      endTitleEl.textContent = info.title;
+      endTitleEl.className = `end-title ${info.cls}`.trim();
+      endDescEl.textContent = info.desc;
+      endModalEl.classList.add('open');
+    }
+
+    function closeEndModal() {
+      endModalEl.classList.remove('open');
+    }
+
+    function syncHud() {
+      const code = LANGS[langIdx];
+      document.documentElement.lang = code;
+      document.documentElement.dir = I18N[code].dir;
+      langBtn.textContent = I18N[code].langLabel;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[code][key]) el.textContent = I18N[code][key];
+      });
+
+      boardHintEl.textContent = t('hint');
+
+      const mode = modeSelect.value;
+      p1NameEl.textContent = t('p1Default');
+      if (mode === 'ai-phone') p2NameEl.textContent = t('p2Phone');
+      else if (mode === 'ai-pc') p2NameEl.textContent = t('p2Pc');
+      else p2NameEl.textContent = t('p2Pvp');
+
+      scoreP1El.textContent = String(scores.p1);
+      scoreP2El.textContent = String(scores.p2);
+      centerDrawEl.textContent = `${t('draw')}: ${scores.draw}`;
+
+      cardP1El.classList.toggle('active-turn', !gameOver && currentPlayer === 1);
+      cardP2El.classList.toggle('active-turn', !gameOver && currentPlayer === 2);
+
+      if (gameOver && outcomeState) {
+        const info = getOutcomeTexts();
+        centerStatusEl.textContent = info.status;
+        p1SubEl.textContent = '';
+        p2SubEl.textContent = '';
+        if (endModalEl.classList.contains('open')) {
+          openEndModal();
+        }
+      } else {
+        if (pendingTarget) {
+          centerStatusEl.textContent = t('ghostConfirm');
+        } else {
+          centerStatusEl.textContent = t('chooseCol');
+        }
+
+        if (currentPlayer === 1) {
+          p1SubEl.textContent = t('yourTurn');
+          p2SubEl.textContent = t('waiting');
+        } else {
+          p1SubEl.textContent = t('waiting');
+          p2SubEl.textContent = mode === 'pvp' ? t('yourTurn') : t('thinking');
+        }
+      }
+
+      const undoBtnEl = document.getElementById('undoBtn');
+      if (undoBtnEl) {
+        const targetPlayerForUndo = mode === 'pvp' ? currentPlayer : 1;
+        const left = Math.max(0, undoRemaining[targetPlayerForUndo] ?? 0);
+        undoBtnEl.textContent = `${t('undo')} (${left})`;
+        const canUndoNow = history.length > 0 && left > 0 && !(mode !== 'pvp' && currentPlayer === 2 && !gameOver);
+        undoBtnEl.disabled = !canUndoNow;
+        undoBtnEl.style.opacity = canUndoNow ? '1' : '0.48';
+        undoBtnEl.style.cursor = canUndoNow ? 'pointer' : 'not-allowed';
+      }
+    }
+
+    function checkWin(board) {
+      for (const line of WIN_LINES) {
+        const [r0, c0, z0] = line[0];
+        const v = board[r0][c0][z0];
+        if (v !== 0 && line.every(([r, c, z]) => board[r][c][z] === v)) {
+          return { winner: v, line };
+        }
+      }
+      return null;
+    }
+
+    function isBoardFull(board) {
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (board[r][c][boardSize - 1] === 0) return false;
+        }
+      }
+      return true;
+    }
+
+    function placePiece(r, c) {
+      if (gameOver) return false;
+      const level = getStackHeight(r, c);
+      if (level >= boardSize) return false;
+
+      clearGhost();
+      grid[r][c][level] = currentPlayer;
+      history.push({ r, c, level, player: currentPlayer });
+
+      const mesh = createPieceMesh(currentPlayer, false);
+      mesh.position.copy(cellToWorld(r, c, level));
+      piecesGroup.add(mesh);
+      pieceMeshes.push({ mesh, r, c, level, player: currentPlayer });
+      playTone(currentPlayer === 1 ? 'drop' : 'drop', 0.22);
+
+      const winInfo = checkWin(grid);
+      if (winInfo) {
+        gameOver = true;
+        winningLineCoords = winInfo.line;
+        showWinHighlight(winningLineCoords, winInfo.winner);
+        if (winInfo.winner === 1) {
+          scores.p1++;
+          outcomeState = 'win-p1';
+        } else {
+          scores.p2++;
+          outcomeState = 'win-p2';
+        }
+        playTone('win');
+        syncHud();
+        openEndModal();
+        return true;
+      }
+
+      if (isBoardFull(grid)) {
+        gameOver = true;
+        scores.draw++;
+        outcomeState = 'draw';
+        syncHud();
+        openEndModal();
+        return true;
+      }
+
+      currentPlayer = currentPlayer === 1 ? 2 : 1;
+      syncHud();
+
+      if (!gameOver && currentPlayer === 2 && modeSelect.value !== 'pvp') {
+        setTimeout(runAiMove, 260);
+      }
+      return true;
+    }
+
+    function getAvailableMoves(board) {
+      const moves = [];
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          let z = 0;
+          while (z < boardSize && board[r][c][z] !== 0) z++;
+          if (z < boardSize) moves.push({ r, c, z });
+        }
+      }
+      return moves;
+    }
+
+    function evaluateBoard(board, aiPlayer) {
+      const opp = aiPlayer === 1 ? 2 : 1;
+      const targetLen = getWinLength(boardSize);
+      let score = 0;
+      for (const line of WIN_LINES) {
+        let aiCount = 0;
+        let oppCount = 0;
+        for (const [r, c, z] of line) {
+          const v = board[r][c][z];
+          if (v === aiPlayer) aiCount++;
+          else if (v === opp) oppCount++;
+        }
+        if (aiCount > 0 && oppCount > 0) continue;
+        if (aiCount === targetLen) score += 100000;
+        else if (aiCount > 0) score += Math.pow(3.4, aiCount);
+
+        if (oppCount === targetLen) score -= 100000;
+        else if (oppCount > 0) score -= Math.pow(3.7, oppCount);
+      }
+      return score;
+    }
+
+    function runAiMove() {
+      if (gameOver || currentPlayer !== 2 || modeSelect.value === 'pvp') return;
+      const moves = getAvailableMoves(grid);
+      if (moves.length === 0) return;
+
+      const diff = diffSelect.value;
+
+      for (const m of moves) {
+        grid[m.r][m.c][m.z] = 2;
+        const win = checkWin(grid);
+        grid[m.r][m.c][m.z] = 0;
+        if (win && win.winner === 2) {
+          placePiece(m.r, m.c);
+          return;
+        }
+      }
+
+      if (diff !== 'easy') {
+        for (const m of moves) {
+          grid[m.r][m.c][m.z] = 1;
+          const win = checkWin(grid);
+          grid[m.r][m.c][m.z] = 0;
+          if (win && win.winner === 1) {
+            placePiece(m.r, m.c);
+            return;
+          }
+        }
+      }
+
+      if (diff === 'easy') {
+        const pick = moves[Math.floor(Math.random() * moves.length)];
+        placePiece(pick.r, pick.c);
+        return;
+      }
+
+      const maxReplies = boardSize === 4 ? moves.length : (boardSize === 6 ? 18 : 12);
+      const startTime = performance.now();
+      let bestMove = moves[0];
+      let bestVal = -Infinity;
+
+      for (const m of moves) {
+        grid[m.r][m.c][m.z] = 2;
+        let val = evaluateBoard(grid, 2);
+        if (diff === 'hard' && (performance.now() - startTime) < 140) {
+          const replies = getAvailableMoves(grid);
+          const step = Math.max(1, Math.floor(replies.length / maxReplies));
+          let worstReply = Infinity;
+          for (let i = 0; i < replies.length; i += step) {
+            const rm = replies[i];
+            grid[rm.r][rm.c][rm.z] = 1;
+            const rVal = evaluateBoard(grid, 2);
+            if (rVal < worstReply) worstReply = rVal;
+            grid[rm.r][rm.c][rm.z] = 0;
+          }
+          if (worstReply < Infinity) val = worstReply;
+        }
+        val += (Math.random() - 0.5) * 3;
+        grid[m.r][m.c][m.z] = 0;
+        if (val > bestVal) {
+          bestVal = val;
+          bestMove = m;
+        }
+      }
+
+      placePiece(bestMove.r, bestMove.c);
+    }
+
+    function resetBoard() {
+      closeEndModal();
+      clearGhost();
+      clearWinHighlight();
+      winningLineCoords = null;
+      grid = createEmptyGrid();
+      currentPlayer = 1;
+      gameOver = false;
+      outcomeState = null;
+      history = [];
+      undoRemaining = { 1: MAX_UNDOS_PER_PLAYER, 2: MAX_UNDOS_PER_PLAYER };
+      for (const item of pieceMeshes) {
+        piecesGroup.remove(item.mesh);
+      }
+      pieceMeshes = [];
+      syncHud();
+    }
+
+    function clearScore() {
+      scores = { p1: 0, p2: 0, draw: 0 };
+      resetBoard();
+    }
+
+    function undoMove() {
+      if (history.length === 0) return;
+      const isPvp = modeSelect.value === 'pvp';
+      const isAiTurnNow = !isPvp && currentPlayer === 2 && !gameOver;
+      if (isAiTurnNow) return;
+
+      const spender = isPvp ? currentPlayer : 1;
+      if ((undoRemaining[spender] ?? 0) <= 0) return;
+
+      closeEndModal();
+      clearGhost();
+      clearWinHighlight();
+      winningLineCoords = null;
+
+      const steps = (!isPvp && history.length >= 2 && currentPlayer === 1 && !gameOver) ? 2 : 1;
+      let undoneAny = false;
+      for (let i = 0; i < steps && history.length > 0; i++) {
+        const last = history.pop();
+        grid[last.r][last.c][last.level] = 0;
+        const idx = pieceMeshes.findIndex(
+          p => p.r === last.r && p.c === last.c && p.level === last.level
+        );
+        if (idx !== -1) {
+          piecesGroup.remove(pieceMeshes[idx].mesh);
+          pieceMeshes.splice(idx, 1);
+        }
+        currentPlayer = last.player;
+        undoneAny = true;
+      }
+
+      if (undoneAny) {
+        undoRemaining[spender] = Math.max(0, (undoRemaining[spender] ?? 0) - 1);
+      }
+
+      gameOver = false;
+      outcomeState = null;
+      syncHud();
+    }
+
+    function refreshPieceColors() {
+      document.documentElement.style.setProperty('--p1-color', p1ColorInput.value);
+      document.documentElement.style.setProperty('--p2-color', p2ColorInput.value);
+
+      for (const item of pieceMeshes) {
+        const newMesh = createPieceMesh(item.player, false);
+        newMesh.position.copy(cellToWorld(item.r, item.c, item.level));
+        piecesGroup.remove(item.mesh);
+        piecesGroup.add(newMesh);
+        item.mesh = newMesh;
+      }
+
+      if (winningCubeKeys.size > 0) {
+        applyWinningCubeColors();
+      }
+
+      if (pendingTarget) {
+        const { r, c, level } = pendingTarget;
+        showGhost(r, c, level);
+      }
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let downClient = { x: 0, y: 0 };
+    let isPointerDown = false;
+
+    function pickCellAtClientPos(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      const pieceTargets = pieceMeshes.map(p => p.mesh);
+      const pieceHits = raycaster.intersectObjects(pieceTargets, true);
+      if (pieceHits.length > 0) {
+        const hitObj = pieceHits[0].object;
+        for (const item of pieceMeshes) {
+          let found = false;
+          item.mesh.traverse(child => {
+            if (child === hitObj) found = true;
+          });
+          if (found) return { r: item.r, c: item.c };
+        }
+      }
+
+      const boardHits = raycaster.intersectObjects(pickMeshes, false);
+      if (boardHits.length > 0) {
+        return { r: boardHits[0].object.userData.r, c: boardHits[0].object.userData.c };
+      }
+
+      return null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      downClient = { x: e.clientX, y: e.clientY };
+      if (panAssemblyMode) {
+        isDraggingAssembly = true;
+        lastDragClient = { x: e.clientX, y: e.clientY };
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!panAssemblyMode || !isDraggingAssembly) return;
+      const dx = e.clientX - lastDragClient.x;
+      const dy = e.clientY - lastDragClient.y;
+      lastDragClient = { x: e.clientX, y: e.clientY };
+      shiftWorldAssemblyByScreenDelta(dx, dy);
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (panAssemblyMode && isDraggingAssembly) {
+        isDraggingAssembly = false;
+      }
+      if (!isPointerDown) return;
+      isPointerDown = false;
+
+      const movedDist = Math.hypot(e.clientX - downClient.x, e.clientY - downClient.y);
+      if (movedDist > 9) return;
+      if (panAssemblyMode) return;
+
+      if (gameOver) return;
+      if (currentPlayer === 2 && modeSelect.value !== 'pvp') return;
+
+      const cell = pickCellAtClientPos(downClient.x, downClient.y);
+      if (!cell) return;
+
+      const level = getStackHeight(cell.r, cell.c);
+      if (level >= boardSize) return;
+
+      if (
+        pendingTarget &&
+        pendingTarget.r === cell.r &&
+        pendingTarget.c === cell.c &&
+        pendingTarget.level === level
+      ) {
+        placePiece(cell.r, cell.c);
+      } else {
+        showGhost(cell.r, cell.c, level);
+      }
+    });
+
+    function applyCameraPreset(mode, preserveZoom = false) {
+      activeCameraMode = mode;
+      const w = wrap.clientWidth || window.innerWidth;
+      const h = wrap.clientHeight || window.innerHeight;
+      const isTabletOrWide = w >= 768;
+      const isLandscape = w > h;
+
+      if (preserveZoom) {
+        const dist = camera.position.distanceTo(controls.target);
+        const dir = camera.position.clone().sub(controls.target).normalize();
+        if (dist > 0.01) {
+          camera.position.copy(controls.target).addScaledVector(dir, dist);
+          controls.update();
+          return;
+        }
+      }
+
+      const camScale = boardSize === 8 ? 1.52 : (boardSize === 6 ? 1.24 : (boardSize === 3 ? 0.88 : 1.0));
+      const targetY = boardSize === 8 ? 2.4 : (boardSize === 6 ? 1.85 : (boardSize === 3 ? 1.15 : 1.35));
+
+      if (mode === 'top') {
+        camera.position.set(0.01, (isTabletOrWide ? 12.2 : 13.5) * camScale, 0.01);
+      } else if (mode === 'side') {
+        camera.position.set((isTabletOrWide ? 10.6 : 11.8) * camScale, 3.6 * camScale, 0.01);
+      } else {
+        if (isTabletOrWide && isLandscape) {
+          camera.position.set(7.2 * camScale, 6.8 * camScale, 8.0 * camScale);
+        } else {
+          camera.position.set(7.8 * camScale, (isLandscape ? 7.2 : 8.2) * camScale, 8.6 * camScale);
+        }
+      }
+      if (!preserveZoom) {
+        worldAssembly.position.set(0, 0, 0);
+      }
+      controls.target.set(0, targetY, 0);
+      controls.update();
+    }
+
+    function handleResize() {
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      const isLandscape = w > h;
+      const isTabletOrWide = w >= 768;
+      camera.fov = isTabletOrWide ? 40 : (isLandscape ? 40 : 45);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      applyCameraPreset(activeCameraMode, true);
+    }
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleResize, 120));
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    langBtn.addEventListener('click', () => {
+      langIdx = (langIdx + 1) % LANGS.length;
+      syncHud();
+    });
+
+    sizeSelect.addEventListener('change', () => {
+      const nextSize = parseInt(sizeSelect.value, 10) || 4;
+      applyBoardMetrics(nextSize);
+      WIN_LINES = generateWinLines(boardSize);
+      buildBoard();
+      resetBoard();
+      applyCameraPreset(activeCameraMode, false);
+    });
+
+    modeSelect.addEventListener('change', resetBoard);
+    diffSelect.addEventListener('change', () => {
+      if (!gameOver && currentPlayer === 2 && modeSelect.value !== 'pvp') {
+        runAiMove();
+      }
+    });
+
+    p1ColorInput.addEventListener('input', refreshPieceColors);
+    p2ColorInput.addEventListener('input', refreshPieceColors);
+
+    document.getElementById('viewIsoBtn').addEventListener('click', () => applyCameraPreset('iso', false));
+    document.getElementById('viewTopBtn').addEventListener('click', () => applyCameraPreset('top', false));
+    document.getElementById('viewSideBtn').addEventListener('click', () => applyCameraPreset('side', false));
+    document.getElementById('undoBtn').addEventListener('click', undoMove);
+    document.getElementById('resetBtn').addEventListener('click', resetBoard);
+    document.getElementById('clearScoreBtn').addEventListener('click', clearScore);
+    modalNewRoundBtn.addEventListener('click', resetBoard);
+    modalShowBoardBtn.addEventListener('click', closeEndModal);
+
+    syncHud();
+    handleResize();
+    applyCameraPreset('iso', false);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
