@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.8</title>
+  <title>CUATRO 3D v1.9</title>
   <style>
     :root {
       --bg: #000000;
@@ -590,31 +590,70 @@
       font-family: inherit;
       font-size: 12px;
       padding: 0 9px;
+      user-select: text;
+    }
+
+    .cfg-input.ltr {
       direction: ltr;
       text-align: left;
-      user-select: text;
+    }
+
+    .lobby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .lobby-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(12, 15, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .lobby-challenge-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.16);
+      color: #bbf7d0;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lobby-challenge-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .invite-box {
+      background: rgba(230, 184, 76, 0.12);
+      border: 1px solid rgba(230, 184, 76, 0.55);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 12px;
     }
 
     .room-code-box {
       background: rgba(34, 197, 94, 0.08);
       border: 1px solid rgba(34, 197, 94, 0.35);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       margin-top: 10px;
       font-size: 12px;
       color: #dcfce7;
       line-height: 1.5;
-    }
-
-    .room-code-value {
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: var(--gold);
-      direction: ltr;
-      user-select: text;
-      display: block;
-      margin: 4px 0;
     }
 
     /* Football-style Match Scoreboard */
@@ -961,7 +1000,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.8</span>
+              <span class="version-chip" id="hudVersion">v1.9</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1054,7 +1093,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.8</span>
+          <span class="intro-version-pill">v1.9</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1091,41 +1130,55 @@
       </div>
     </div>
 
-    <!-- Online Room Modal -->
+    <!-- Online Family Lobby Modal -->
     <div id="onlineModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="onlineModalTitle">
       <div class="modal-card">
         <div class="modal-icon">🌐</div>
-        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">اللعب أونلاين</div>
+        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">ردّهة العائلة أونلاين</div>
         <div id="onlineModalDesc" class="modal-desc" data-i18n="onlineDesc">
-          أنشئ غرفة جديدة وشارك الكود مع لاعب آخر، أو أدخل كود غرفة موجودة للاتصال الفوري.
+          ادخل باسمك لرؤية جميع المتصلين وعزل الخصم الذي تريد اللعب معه، أو استقبل دعوة من فرد آخر.
         </div>
 
         <div class="tournament-config-box">
-          <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px;" data-i18n="sbCfgTitle">إعدادات Supabase (تحفظ محلياً):</div>
-          <label class="round-field" style="margin-bottom:6px;">
-            <span>Project URL</span>
-            <input id="sbUrlInput" class="cfg-input" type="url" placeholder="https://xxxx.supabase.co" />
-          </label>
           <label class="round-field" style="margin-bottom:8px;">
-            <span>Anon Public Key</span>
-            <input id="sbKeyInput" class="cfg-input" type="password" placeholder="eyJ..." />
+            <span data-i18n="yourNameLabel">اسمك في العائلة:</span>
+            <input id="lobbyPlayerNameInput" class="cfg-input" type="text" maxlength="20" placeholder="مثلاً: عبد الرحيم" />
           </label>
-          <button id="saveSbCfgBtn" class="btn-secondary" style="width:100%;height:34px;font-size:12px;margin-bottom:10px;" data-i18n="saveCfgBtn">حفظ الإعدادات</button>
-
-          <button id="createRoomBtn" class="btn-primary" style="width:100%;" data-i18n="createRoomBtn">إنشاء غرفة جديدة</button>
+          <button id="joinLobbyBtn" class="btn-primary" style="width:100%;" data-i18n="joinLobbyBtn">دخول إلى ردّهة المتصلين</button>
 
           <div style="margin-top:12px;">
-            <label class="round-field">
-              <span data-i18n="joinRoomLabel">أو أدخل كود الغرفة للانضمام:</span>
-              <input id="joinRoomCodeInput" class="round-input" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:2px;" />
-            </label>
-            <button id="joinRoomBtn" class="btn-secondary" style="width:100%;margin-top:8px;" data-i18n="joinRoomBtn">انضمام إلى الغرفة</button>
+            <div style="font-size:12px;font-weight:800;color:var(--gold);" data-i18n="onlineListTitle">المتصلون الآن:</div>
+            <div id="lobbyPlayersList" class="lobby-list">
+              <div class="history-empty" data-i18n="lobbyEmpty">اضغط «دخول إلى ردّهة المتصلين» لعرض المتصلين.</div>
+            </div>
+          </div>
+
+          <div id="incomingInviteBox" class="invite-box" style="display:none;">
+            <div id="incomingInviteText" style="font-weight:800;margin-bottom:8px;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button id="acceptInviteBtn" class="btn-primary" style="height:36px;font-size:12px;" data-i18n="acceptBtn">قبول</button>
+              <button id="declineInviteBtn" class="btn-secondary" style="height:36px;font-size:12px;" data-i18n="declineBtn">رفض</button>
+            </div>
           </div>
 
           <div id="roomStatusBox" class="room-code-box" style="display:none;">
             <div id="roomStatusText"></div>
-            <span id="createdRoomCodeDisplay" class="room-code-value"></span>
           </div>
+
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer;font-size:11.5px;color:var(--muted);font-weight:700;" data-i18n="sbCfgTitle">إعدادات Supabase (تحفظ محلياً)</summary>
+            <div style="margin-top:8px;">
+              <label class="round-field" style="margin-bottom:6px;">
+                <span>Project URL</span>
+                <input id="sbUrlInput" class="cfg-input ltr" type="url" placeholder="https://xxxx.supabase.co" />
+              </label>
+              <label class="round-field" style="margin-bottom:8px;">
+                <span>Anon Public Key</span>
+                <input id="sbKeyInput" class="cfg-input ltr" type="password" placeholder="eyJ..." />
+              </label>
+              <button id="saveSbCfgBtn" class="btn-secondary" style="width:100%;height:34px;font-size:12px;" data-i18n="saveCfgBtn">حفظ الإعدادات</button>
+            </div>
+          </details>
         </div>
 
         <div class="modal-actions single">
@@ -1247,6 +1300,7 @@
     const DEFAULT_SUPABASE_URL = '';
     const DEFAULT_SUPABASE_ANON_KEY = '';
     const SB_CFG_STORAGE_KEY = 'cuatro3d_supabase_cfg_v1';
+    const LOBBY_NAME_STORAGE_KEY = 'cuatro3d_lobby_name_v1';
 
     function loadSupabaseConfig() {
       try {
@@ -1271,9 +1325,21 @@
       } catch (_) {}
     }
 
+    function loadSavedLobbyName() {
+      try {
+        return String(localStorage.getItem(LOBBY_NAME_STORAGE_KEY) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function saveLobbyName(name) {
+      try { localStorage.setItem(LOBBY_NAME_STORAGE_KEY, String(name || '').trim()); } catch (_) {}
+    }
+
     let supabaseCfg = loadSupabaseConfig();
 
-    const APP_VERSION = 'v1.8';
+    const APP_VERSION = 'v1.9';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1297,20 +1363,25 @@
         modePc: 'ضد الحاسوب',
         modePvp: 'لاعبان',
         modeOnline: 'أونلاين',
-        onlineTitle: 'اللعب أونلاين',
-        onlineDesc: 'أنشئ غرفة جديدة وشارك الكود مع لاعب آخر، أو أدخل كود غرفة موجودة للاتصال الفوري.',
-        sbCfgTitle: 'إعدادات Supabase (تحفظ محلياً):',
+        onlineTitle: 'ردّهة العائلة أونلاين',
+        onlineDesc: 'ادخل باسمك لرؤية جميع المتصلين وعزل الخصم الذي تريد اللعب معه، أو استقبل دعوة من فرد آخر.',
+        yourNameLabel: 'اسمك في العائلة:',
+        joinLobbyBtn: 'دخول إلى ردّهة المتصلين',
+        onlineListTitle: 'المتصلون الآن:',
+        lobbyEmpty: 'لا يوجد متصلون آخرون حالياً.',
+        statusAvailable: 'متاح',
+        statusBusy: 'في مباراة',
+        challengeBtn: 'تحدّى',
+        inviteSentMsg: 'تم إرسال الدعوة، في انتظار القبول...',
+        inviteDeclinedMsg: 'تم رفض الدعوة من طرف اللاعب الآخر.',
+        incomingInvitePrefix: 'دعوة لعب من:',
+        acceptBtn: 'قبول',
+        declineBtn: 'رفض',
+        sbCfgTitle: 'إعدادات Supabase (تحفظ محلياً)',
         saveCfgBtn: 'حفظ الإعدادات',
         cfgSavedMsg: 'تم حفظ إعدادات Supabase بنجاح.',
-        createRoomBtn: 'إنشاء غرفة جديدة',
-        joinRoomLabel: 'أو أدخل كود الغرفة للانضمام:',
-        joinRoomBtn: 'انضمام إلى الغرفة',
         backBtn: 'رجوع',
-        roomCreatedMsg: 'الغرفة جاهزة! شارك هذا الكود مع الخصم وانتظر دخوله:',
-        roomJoinedMsg: 'تم الاتصال بالغرفة بنجاح! جاري بدء اللعب...',
-        roomWaitingMsg: 'في انتظار انضمام اللاعب الثاني...',
-        onlineConfigMissing: 'أدخل Project URL وAnon Public Key ثم اضغط حفظ الإعدادات لتفعيل الأونلاين.',
-        onlineInvalidCode: 'أدخل كود غرفة صالح (4 إلى 8 أحرف/أرقام).',
+        onlineConfigMissing: 'أدخل Project URL وAnon Public Key ثم اضغط حفظ الإعدادات.',
         diffEasy: 'سهل',
         diffMed: 'متوسط',
         diffHard: 'صعب',
@@ -1391,20 +1462,25 @@
         modePc: 'vs PC',
         modePvp: '2 Joueurs',
         modeOnline: 'En ligne',
-        onlineTitle: 'Multijoueur en ligne',
-        onlineDesc: 'Créez un salon et partagez le code, ou rejoignez un salon existant.',
-        sbCfgTitle: 'Paramètres Supabase (enregistrés localement) :',
+        onlineTitle: 'Salon famille en ligne',
+        onlineDesc: 'Entrez votre nom pour voir tous les joueurs connectés et choisir votre adversaire.',
+        yourNameLabel: 'Votre nom :',
+        joinLobbyBtn: 'Rejoindre le salon',
+        onlineListTitle: 'Joueurs connectés :',
+        lobbyEmpty: 'Aucun autre joueur connecté pour le moment.',
+        statusAvailable: 'Disponible',
+        statusBusy: 'En match',
+        challengeBtn: 'Défier',
+        inviteSentMsg: 'Invitation envoyée, en attente de réponse...',
+        inviteDeclinedMsg: 'Invitation refusée.',
+        incomingInvitePrefix: 'Invitation de :',
+        acceptBtn: 'Accepter',
+        declineBtn: 'Refuser',
+        sbCfgTitle: 'Paramètres Supabase (enregistrés localement)',
         saveCfgBtn: 'Enregistrer',
         cfgSavedMsg: 'Paramètres Supabase enregistrés.',
-        createRoomBtn: 'Créer un salon',
-        joinRoomLabel: 'Ou entrez un code de salon :',
-        joinRoomBtn: 'Rejoindre le salon',
         backBtn: 'Retour',
-        roomCreatedMsg: 'Salon prêt ! Partagez ce code et attendez l’adversaire :',
-        roomJoinedMsg: 'Connecté au salon ! Démarrage de la partie...',
-        roomWaitingMsg: 'En attente du deuxième joueur...',
         onlineConfigMissing: 'Renseignez Project URL et Anon Public Key puis cliquez Enregistrer.',
-        onlineInvalidCode: 'Entrez un code de salon valide (4 à 8 caractères).',
         diffEasy: 'Facile',
         diffMed: 'Moyen',
         diffHard: 'Difficile',
@@ -1485,20 +1561,25 @@
         modePc: 'vs PC',
         modePvp: '2 Players',
         modeOnline: 'Online',
-        onlineTitle: 'Online Multiplayer',
-        onlineDesc: 'Create a room and share the code, or join an existing room code.',
-        sbCfgTitle: 'Supabase Settings (saved locally):',
+        onlineTitle: 'Online Family Lobby',
+        onlineDesc: 'Enter your name to see everyone connected and pick who you want to challenge.',
+        yourNameLabel: 'Your name:',
+        joinLobbyBtn: 'Join Connected Lobby',
+        onlineListTitle: 'Online now:',
+        lobbyEmpty: 'No other players online yet.',
+        statusAvailable: 'Available',
+        statusBusy: 'In Match',
+        challengeBtn: 'Challenge',
+        inviteSentMsg: 'Invite sent, waiting for response...',
+        inviteDeclinedMsg: 'Invite declined.',
+        incomingInvitePrefix: 'Match invite from:',
+        acceptBtn: 'Accept',
+        declineBtn: 'Decline',
+        sbCfgTitle: 'Supabase Settings (saved locally)',
         saveCfgBtn: 'Save Settings',
         cfgSavedMsg: 'Supabase settings saved.',
-        createRoomBtn: 'Create Room',
-        joinRoomLabel: 'Or enter a room code to join:',
-        joinRoomBtn: 'Join Room',
         backBtn: 'Back',
-        roomCreatedMsg: 'Room ready! Share this code and wait for opponent:',
-        roomJoinedMsg: 'Connected to room! Starting match...',
-        roomWaitingMsg: 'Waiting for second player...',
         onlineConfigMissing: 'Enter Project URL and Anon Public Key, then click Save Settings.',
-        onlineInvalidCode: 'Enter a valid room code (4 to 8 letters/numbers).',
         diffEasy: 'Easy',
         diffMed: 'Medium',
         diffHard: 'Hard',
@@ -1653,11 +1734,15 @@
       draws: 0
     };
 
-    /* Online Realtime State */
+    /* Family Lobby + Private Match Realtime State */
+    const localPeerId = 'peer-' + Math.random().toString(36).slice(2, 10);
     let onlineSocket = null;
-    let onlineRoomCode = null;
-    let onlineRole = null;
-    let onlinePeerConnected = false;
+    let lobbyHeartbeatTimer = null;
+    let onlinePlayersMap = new Map(); // peerId -> { id, name, status, matchChannel, lastSeen }
+    let activeMatchChannel = null;
+    let activeOpponentName = '';
+    let localOnlineRole = null; // 1 | 2
+    let pendingInvite = null; // { fromId, fromName, matchChannel }
 
     let boardSize = 4;
     let CELL_PITCH = 1.32;
@@ -1729,16 +1814,19 @@
     const pickModeOnlineBtn = document.getElementById('pickModeOnlineBtn');
 
     const onlineModalEl = document.getElementById('onlineModal');
+    const lobbyPlayerNameInput = document.getElementById('lobbyPlayerNameInput');
+    const joinLobbyBtn = document.getElementById('joinLobbyBtn');
+    const lobbyPlayersListEl = document.getElementById('lobbyPlayersList');
+    const incomingInviteBoxEl = document.getElementById('incomingInviteBox');
+    const incomingInviteTextEl = document.getElementById('incomingInviteText');
+    const acceptInviteBtn = document.getElementById('acceptInviteBtn');
+    const declineInviteBtn = document.getElementById('declineInviteBtn');
     const sbUrlInput = document.getElementById('sbUrlInput');
     const sbKeyInput = document.getElementById('sbKeyInput');
     const saveSbCfgBtn = document.getElementById('saveSbCfgBtn');
-    const createRoomBtn = document.getElementById('createRoomBtn');
-    const joinRoomCodeInput = document.getElementById('joinRoomCodeInput');
-    const joinRoomBtn = document.getElementById('joinRoomBtn');
     const backFromOnlineBtn = document.getElementById('backFromOnlineBtn');
     const roomStatusBoxEl = document.getElementById('roomStatusBox');
     const roomStatusTextEl = document.getElementById('roomStatusText');
-    const createdRoomCodeDisplayEl = document.getElementById('createdRoomCodeDisplay');
 
     const formatModalEl = document.getElementById('formatModal');
     const roundsStage3Input = document.getElementById('roundsStage3Input');
@@ -1789,46 +1877,154 @@
       );
     }
 
-    function generateRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
+    function getLocalPlayerDisplayName() {
+      const raw = String(lobbyPlayerNameInput.value || loadSavedLobbyName() || '').trim();
+      return raw || `${t('p1Default')}-${localPeerId.slice(-4)}`;
     }
 
-    function sanitizeRoomCode(raw) {
-      return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    function sendSocketBroadcast(topic, payload) {
+      if (!onlineSocket || onlineSocket.readyState !== WebSocket.OPEN) return;
+      try {
+        onlineSocket.send(JSON.stringify({
+          topic,
+          event: 'broadcast',
+          payload
+        }));
+      } catch (_) {}
     }
 
-    function disconnectOnlineChannel() {
-      if (onlineSocket) {
-        try { onlineSocket.close(); } catch (_) {}
-        onlineSocket = null;
+    function joinRealtimeTopic(topic) {
+      if (!onlineSocket || onlineSocket.readyState !== WebSocket.OPEN) return;
+      try {
+        onlineSocket.send(JSON.stringify({
+          topic,
+          event: 'phx_join',
+          payload: {
+            config: {
+              broadcast: { ack: false, self: false }
+            }
+          },
+          ref: '1'
+        }));
+      } catch (_) {}
+    }
+
+    function publishLobbyPresence() {
+      if (!onlineSocket || onlineSocket.readyState !== WebSocket.OPEN) return;
+      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
+        kind: 'presence',
+        peerId: localPeerId,
+        name: getLocalPlayerDisplayName(),
+        status: activeMatchChannel ? 'busy' : 'available',
+        matchChannel: activeMatchChannel || null,
+        ts: Date.now()
+      });
+    }
+
+    function renderLobbyPlayersList() {
+      const now = Date.now();
+      for (const [id, info] of onlinePlayersMap.entries()) {
+        if (now - info.lastSeen > 12000) {
+          onlinePlayersMap.delete(id);
+        }
       }
-      onlineRoomCode = null;
-      onlineRole = null;
-      onlinePeerConnected = false;
+
+      const others = Array.from(onlinePlayersMap.values()).filter(p => p.id !== localPeerId);
+      if (!others.length) {
+        lobbyPlayersListEl.innerHTML = `<div class="history-empty">${t('lobbyEmpty')}</div>`;
+        return;
+      }
+
+      lobbyPlayersListEl.innerHTML = others.map(p => {
+        const isBusy = p.status === 'busy';
+        const statusText = isBusy ? t('statusBusy') : t('statusAvailable');
+        const disabledAttr = (isBusy || Boolean(activeMatchChannel)) ? 'disabled' : '';
+        return `
+          <div class="lobby-row">
+            <span><strong>${escapeHtml(p.name)}</strong> • <span style="color:${isBusy ? '#fca5a5' : '#86efac'}">${statusText}</span></span>
+            <button class="lobby-challenge-btn" data-target-id="${p.id}" ${disabledAttr}>${t('challengeBtn')}</button>
+          </div>
+        `;
+      }).join('');
+
+      lobbyPlayersListEl.querySelectorAll('.lobby-challenge-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-target-id');
+          sendChallengeToPeer(targetId);
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function sendChallengeToPeer(targetPeerId) {
+      const matchChannel = 'realtime:cuatro3d-match-' + [localPeerId, targetPeerId].sort().join('-');
+      activeMatchChannel = matchChannel;
+      localOnlineRole = 1;
+      joinRealtimeTopic(matchChannel);
+      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
+        kind: 'invite',
+        fromId: localPeerId,
+        fromName: getLocalPlayerDisplayName(),
+        toId: targetPeerId,
+        matchChannel
+      });
+      publishLobbyPresence();
+      roomStatusBoxEl.style.display = 'block';
+      roomStatusTextEl.textContent = t('inviteSentMsg');
+    }
+
+    function acceptIncomingInvite() {
+      if (!pendingInvite) return;
+      const inv = pendingInvite;
+      pendingInvite = null;
+      incomingInviteBoxEl.style.display = 'none';
+
+      activeMatchChannel = inv.matchChannel;
+      activeOpponentName = inv.fromName;
+      localOnlineRole = 2;
+      joinRealtimeTopic(activeMatchChannel);
+      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
+        kind: 'invite-response',
+        fromId: localPeerId,
+        fromName: getLocalPlayerDisplayName(),
+        toId: inv.fromId,
+        accepted: true,
+        matchChannel: inv.matchChannel
+      });
+      publishLobbyPresence();
+      onlineModalEl.classList.remove('open');
+      resetBoard(false);
+      syncHud();
+    }
+
+    function declineIncomingInvite() {
+      if (!pendingInvite) return;
+      const inv = pendingInvite;
+      pendingInvite = null;
+      incomingInviteBoxEl.style.display = 'none';
+      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
+        kind: 'invite-response',
+        fromId: localPeerId,
+        fromName: getLocalPlayerDisplayName(),
+        toId: inv.fromId,
+        accepted: false,
+        matchChannel: inv.matchChannel
+      });
     }
 
     function sendOnlineEvent(eventType, payload = {}) {
-      if (modeSelect.value !== 'online' || !onlineSocket || onlineSocket.readyState !== WebSocket.OPEN || !onlineRoomCode) {
-        return;
-      }
-      const msg = {
-        topic: `realtime:cuatro3d-${onlineRoomCode}`,
-        event: 'broadcast',
-        payload: {
-          type: eventType,
-          senderRole: onlineRole,
-          boardSize,
-          ...payload
-        }
-      };
-      try {
-        onlineSocket.send(JSON.stringify(msg));
-      } catch (_) {}
+      if (modeSelect.value !== 'online' || !activeMatchChannel) return;
+      sendSocketBroadcast(activeMatchChannel, {
+        type: eventType,
+        senderId: localPeerId,
+        boardSize,
+        ...payload
+      });
     }
 
     function handleIncomingOnlineMessage(rawText) {
@@ -1838,26 +2034,53 @@
       if (!parsed || parsed.event !== 'broadcast' || !parsed.payload) return;
 
       const data = parsed.payload;
-      if (data.senderRole && data.senderRole === onlineRole) return;
 
-      if (data.type === 'peer-join') {
-        onlinePeerConnected = true;
-        if (onlineRole === 'host') {
-          sendOnlineEvent('peer-ack', { boardSize });
-          onlineModalEl.classList.remove('open');
-          resetBoard(false);
-          syncHud();
+      if (parsed.topic === 'realtime:cuatro3d-family-lobby') {
+        if (data.kind === 'presence' && data.peerId) {
+          onlinePlayersMap.set(data.peerId, {
+            id: data.peerId,
+            name: String(data.name || data.peerId).slice(0, 24),
+            status: data.status === 'busy' ? 'busy' : 'available',
+            matchChannel: data.matchChannel || null,
+            lastSeen: Date.now()
+          });
+          renderLobbyPlayersList();
+          return;
+        }
+
+        if (data.kind === 'invite' && data.toId === localPeerId) {
+          if (activeMatchChannel) return;
+          pendingInvite = {
+            fromId: data.fromId,
+            fromName: String(data.fromName || t('p2Online')),
+            matchChannel: data.matchChannel
+          };
+          incomingInviteTextEl.textContent = `${t('incomingInvitePrefix')} ${pendingInvite.fromName}`;
+          incomingInviteBoxEl.style.display = 'block';
+          return;
+        }
+
+        if (data.kind === 'invite-response' && data.toId === localPeerId) {
+          if (data.accepted && data.matchChannel === activeMatchChannel) {
+            activeOpponentName = String(data.fromName || t('p2Online'));
+            roomStatusBoxEl.style.display = 'none';
+            onlineModalEl.classList.remove('open');
+            resetBoard(false);
+            syncHud();
+          } else if (!data.accepted && data.matchChannel === activeMatchChannel) {
+            activeMatchChannel = null;
+            localOnlineRole = null;
+            publishLobbyPresence();
+            roomStatusBoxEl.style.display = 'block';
+            roomStatusTextEl.textContent = t('inviteDeclinedMsg');
+          }
+          return;
         }
         return;
       }
 
-      if (data.type === 'peer-ack') {
-        onlinePeerConnected = true;
-        onlineModalEl.classList.remove('open');
-        resetBoard(false);
-        syncHud();
-        return;
-      }
+      if (!activeMatchChannel || parsed.topic !== activeMatchChannel) return;
+      if (data.senderId && data.senderId === localPeerId) return;
 
       if (data.type === 'ghost') {
         const r = Number(data.r);
@@ -1891,17 +2114,15 @@
       }
     }
 
-    function connectToSupabaseRoom(code, role) {
+    function connectToFamilyLobby() {
       if (!isOnlineConfigured()) {
         roomStatusBoxEl.style.display = 'block';
         roomStatusTextEl.textContent = t('onlineConfigMissing');
-        createdRoomCodeDisplayEl.textContent = '';
         return;
       }
 
+      saveLobbyName(lobbyPlayerNameInput.value);
       disconnectOnlineChannel();
-      onlineRoomCode = code;
-      onlineRole = role;
 
       const wsUrl = supabaseCfg.url.replace(/^https:\/\//i, 'wss://') +
         `/realtime/v1/websocket?apikey=${encodeURIComponent(supabaseCfg.anonKey)}&vsn=1.0.0`;
@@ -1910,32 +2131,15 @@
       onlineSocket = ws;
 
       ws.onopen = () => {
-        const joinFrame = {
-          topic: `realtime:cuatro3d-${code}`,
-          event: 'phx_join',
-          payload: {
-            config: {
-              broadcast: { ack: false, self: false }
-            }
-          },
-          ref: '1'
-        };
-        ws.send(JSON.stringify(joinFrame));
+        joinRealtimeTopic('realtime:cuatro3d-family-lobby');
+        publishLobbyPresence();
+        renderLobbyPlayersList();
 
-        roomStatusBoxEl.style.display = 'block';
-        createdRoomCodeDisplayEl.textContent = code;
-        if (role === 'host') {
-          roomStatusTextEl.textContent = `${t('roomCreatedMsg')} (${t('roomWaitingMsg')})`;
-        } else {
-          roomStatusTextEl.textContent = t('roomJoinedMsg');
-          sendOnlineEvent('peer-join', { boardSize });
-          onlinePeerConnected = true;
-          setTimeout(() => {
-            onlineModalEl.classList.remove('open');
-            resetBoard(false);
-            syncHud();
-          }, 300);
-        }
+        if (lobbyHeartbeatTimer) clearInterval(lobbyHeartbeatTimer);
+        lobbyHeartbeatTimer = setInterval(() => {
+          publishLobbyPresence();
+          renderLobbyPlayersList();
+        }, 3500);
       };
 
       ws.onmessage = (ev) => {
@@ -1946,6 +2150,21 @@
         roomStatusBoxEl.style.display = 'block';
         roomStatusTextEl.textContent = 'Realtime connection error.';
       };
+    }
+
+    function disconnectOnlineChannel() {
+      if (lobbyHeartbeatTimer) {
+        clearInterval(lobbyHeartbeatTimer);
+        lobbyHeartbeatTimer = null;
+      }
+      if (onlineSocket) {
+        try { onlineSocket.close(); } catch (_) {}
+        onlineSocket = null;
+      }
+      activeMatchChannel = null;
+      activeOpponentName = '';
+      localOnlineRole = null;
+      pendingInvite = null;
     }
 
     let sharedAudioCtx = null;
@@ -2535,7 +2754,11 @@
     function openOnlineModal() {
       sbUrlInput.value = supabaseCfg.url || '';
       sbKeyInput.value = supabaseCfg.anonKey || '';
+      if (!lobbyPlayerNameInput.value) {
+        lobbyPlayerNameInput.value = loadSavedLobbyName();
+      }
       roomStatusBoxEl.style.display = 'none';
+      incomingInviteBoxEl.style.display = pendingInvite ? 'block' : 'none';
       onlineModalEl.classList.add('open');
       syncHud();
     }
@@ -2728,7 +2951,7 @@
       const mode = modeSelect.value;
       const p1Label = t('p1Default');
       const p2Label = mode === 'ai-phone' ? t('p2Phone')
-        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? t('p2Online') : t('p2Pvp')));
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? (activeOpponentName || t('p2Online')) : t('p2Pvp')));
 
       if (matchFormat === 'tournament' && tournamentPhase === 'finished') {
         if (tournamentSeriesStats[1].wins > tournamentSeriesStats[2].wins) {
@@ -2803,7 +3026,7 @@
       const mode = modeSelect.value;
       const p1Label = t('p1Default');
       const p2Label = mode === 'ai-phone' ? t('p2Phone')
-        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? t('p2Online') : t('p2Pvp')));
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? (activeOpponentName || t('p2Online')) : t('p2Pvp')));
       let resultLabel = t('draw');
       if (outcome === 'win-p1') resultLabel = p1Label;
       else if (outcome === 'win-p2') resultLabel = p2Label;
@@ -2845,7 +3068,7 @@
       const mode = modeSelect.value;
       const p1Label = t('p1Default');
       const p2Label = mode === 'ai-phone' ? t('p2Phone')
-        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? t('p2Online') : t('p2Pvp')));
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? (activeOpponentName || t('p2Online')) : t('p2Pvp')));
 
       matchP1LabelEl.textContent = p1Label;
       matchP2LabelEl.textContent = p2Label;
@@ -3022,10 +3245,10 @@
       starterBtn.style.opacity = starterAllowed ? '1' : '0.48';
       starterBtn.style.cursor = starterAllowed ? 'pointer' : 'not-allowed';
 
-      p1NameEl.textContent = t('p1Default');
+      p1NameEl.textContent = mode === 'online' ? getLocalPlayerDisplayName() : t('p1Default');
       if (mode === 'ai-phone') p2NameEl.textContent = t('p2Phone');
       else if (mode === 'ai-pc') p2NameEl.textContent = t('p2Pc');
-      else if (mode === 'online') p2NameEl.textContent = onlineRoomCode ? `${t('p2Online')} (${onlineRoomCode})` : t('p2Online');
+      else if (mode === 'online') p2NameEl.textContent = activeOpponentName || t('p2Online');
       else p2NameEl.textContent = t('p2Pvp');
 
       if (pvpBannerP1El) pvpBannerP1El.textContent = `⚪ ${t('p1Default')}`;
@@ -3593,24 +3816,14 @@
       saveSupabaseConfig(supabaseCfg.url, supabaseCfg.anonKey);
       roomStatusBoxEl.style.display = 'block';
       roomStatusTextEl.textContent = t('cfgSavedMsg');
-      createdRoomCodeDisplayEl.textContent = '';
     });
 
-    createRoomBtn.addEventListener('click', () => {
-      const code = generateRoomCode();
-      connectToSupabaseRoom(code, 'host');
+    joinLobbyBtn.addEventListener('click', () => {
+      connectToFamilyLobby();
     });
 
-    joinRoomBtn.addEventListener('click', () => {
-      const cleanCode = sanitizeRoomCode(joinRoomCodeInput.value);
-      if (cleanCode.length < 4) {
-        roomStatusBoxEl.style.display = 'block';
-        roomStatusTextEl.textContent = t('onlineInvalidCode');
-        createdRoomCodeDisplayEl.textContent = '';
-        return;
-      }
-      connectToSupabaseRoom(cleanCode, 'guest');
-    });
+    acceptInviteBtn.addEventListener('click', acceptIncomingInvite);
+    declineInviteBtn.addEventListener('click', declineIncomingInvite);
 
     backFromOnlineBtn.addEventListener('click', () => {
       disconnectOnlineChannel();
