@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.14</title>
+  <title>CUATRO 3D v1.13</title>
   <style>
     :root {
       --bg: #000000;
@@ -976,7 +976,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.14</span>
+              <span class="version-chip" id="hudVersion">v1.13</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1069,7 +1069,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.14</span>
+          <span class="intro-version-pill">v1.13</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1263,7 +1263,7 @@
       try { localStorage.setItem(LOBBY_NAME_STORAGE_KEY, String(name || '').trim()); } catch (_) {}
     }
 
-    const APP_VERSION = 'v1.14';
+    const APP_VERSION = 'v1.13';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -2559,9 +2559,6 @@
     let pieceMeshes = [];
     let activeCameraMode = 'iso';
 
-    // v1.14 entry-turn tracking per round
-    let roundEntryPlayer = 1;
-
     function isTournamentLocked() {
       return matchFormat === 'tournament' && (tournamentPhase === 'playing' || tournamentPhase === 'stage-done');
     }
@@ -3404,9 +3401,7 @@
       clearWinHighlight();
       winningLineCoords = null;
       grid = createEmptyGrid();
-      const entryStarter = resolveStarterPlayer();
-      roundEntryPlayer = entryStarter;
-      currentPlayer = entryStarter;
+      currentPlayer = resolveStarterPlayer();
       gameOver = false;
       outcomeState = null;
       history = [];
@@ -3477,10 +3472,6 @@
         }
         currentPlayer = last.player;
         undoneAny = true;
-      }
-
-      if (history.length === 0) {
-        currentPlayer = roundEntryPlayer;
       }
 
       if (undoneAny) {
@@ -3690,7 +3681,6 @@
       if (!canChangeStarterNow()) return;
       starterPolicy = 1;
       saveStarterPolicy(1);
-      roundEntryPlayer = 1;
       currentPlayer = 1;
       closeStarterModal();
       resetTurnChrono();
@@ -3702,7 +3692,6 @@
       if (!canChangeStarterNow()) return;
       starterPolicy = 2;
       saveStarterPolicy(2);
-      roundEntryPlayer = 2;
       currentPlayer = 2;
       closeStarterModal();
       resetTurnChrono();
@@ -3714,9 +3703,7 @@
       if (!canChangeStarterNow()) return;
       starterPolicy = 'auto';
       saveStarterPolicy('auto');
-      const chosen = Math.random() < 0.5 ? 1 : 2;
-      roundEntryPlayer = chosen;
-      currentPlayer = chosen;
+      currentPlayer = Math.random() < 0.5 ? 1 : 2;
       closeStarterModal();
       resetTurnChrono();
       syncHud();
