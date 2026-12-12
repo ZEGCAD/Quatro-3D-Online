@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.16</title>
+  <title>CUATRO 3D v1.17</title>
   <style>
     :root {
       --bg: #000000;
@@ -1053,7 +1053,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.16</span>
+              <span class="version-chip" id="hudVersion">v1.17</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1147,7 +1147,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.16</span>
+          <span class="intro-version-pill">v1.17</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1196,12 +1196,12 @@
         <div class="tournament-config-box">
           <label class="round-field" style="margin-bottom:8px;">
             <span data-i18n="yourNameLabel">اسمك:</span>
-            <input id="lobbyPlayerNameInput" class="cfg-input" type="text" maxlength="20" placeholder="مثلاً: عبد الرحيم" />
+            <input id="lobbyPlayerNameInput" class="cfg-input" type="text" maxlength="20" placeholder="JoueurX" />
           </label>
 
           <label class="round-field" style="margin-bottom:8px;">
             <span data-i18n="roomCodeLabel">رمز الغرفة:</span>
-            <input id="roomCodeInput" class="cfg-input ltr" type="text" maxlength="12" placeholder="ZEG-4821" />
+            <input id="roomCodeInput" class="cfg-input ltr" type="text" maxlength="12" placeholder="K7M9P2X4" />
           </label>
 
           <div class="qr-actions-row">
@@ -1360,7 +1360,7 @@
       try { localStorage.setItem(LOBBY_NAME_STORAGE_KEY, String(name || '').trim()); } catch (_) {}
     }
 
-    const APP_VERSION = 'v1.16';
+    const APP_VERSION = 'v1.17';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1908,12 +1908,22 @@
 
     function getLocalPlayerDisplayName() {
       const raw = String(lobbyPlayerNameInput.value || loadSavedLobbyName() || '').trim();
-      return raw || `${t('p1Default')}-${localPeerId.slice(-4)}`;
+      return raw || `JoueurX-${localPeerId.slice(-4)}`;
     }
 
     function generateShortRoomCode() {
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return `ZEG-${num}`;
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const digits = '23456789';
+      const chars = [];
+      for (let i = 0; i < 4; i++) {
+        chars.push(letters[Math.floor(Math.random() * letters.length)]);
+        chars.push(digits[Math.floor(Math.random() * digits.length)]);
+      }
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      return chars.join('');
     }
 
     function normalizeRoomPeerId(code) {
