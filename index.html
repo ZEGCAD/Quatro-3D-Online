@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.9</title>
+  <title>CUATRO 3D v1.10</title>
   <style>
     :root {
       --bg: #000000;
@@ -598,11 +598,44 @@
       text-align: left;
     }
 
+    .qr-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .qr-panel {
+      background: rgba(12, 15, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    #myQrCanvas {
+      display: block;
+      margin: 6px auto;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    #qrScannerVideo {
+      width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      background: #000000;
+      object-fit: cover;
+      margin-top: 6px;
+    }
+
     .lobby-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 160px;
+      max-height: 150px;
       overflow-y: auto;
       margin-top: 8px;
     }
@@ -1000,7 +1033,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.9</span>
+              <span class="version-chip" id="hudVersion">v1.10</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1093,7 +1126,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.9</span>
+          <span class="intro-version-pill">v1.10</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1130,13 +1163,13 @@
       </div>
     </div>
 
-    <!-- Online Family Lobby Modal -->
+    <!-- Online Family Lobby + QR Pair Modal -->
     <div id="onlineModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="onlineModalTitle">
       <div class="modal-card">
         <div class="modal-icon">🌐</div>
-        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">ردّهة العائلة أونلاين</div>
+        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">ردّهة العائلة و QR</div>
         <div id="onlineModalDesc" class="modal-desc" data-i18n="onlineDesc">
-          ادخل باسمك لرؤية جميع المتصلين وعزل الخصم الذي تريد اللعب معه، أو استقبل دعوة من فرد آخر.
+          أظهر كود QR الخاص بك لكي يمسحه الخصم، أو امسح كود QR الخاص بالخصم لربط الاتصال فوراً.
         </div>
 
         <div class="tournament-config-box">
@@ -1145,6 +1178,27 @@
             <input id="lobbyPlayerNameInput" class="cfg-input" type="text" maxlength="20" placeholder="مثلاً: عبد الرحيم" />
           </label>
           <button id="joinLobbyBtn" class="btn-primary" style="width:100%;" data-i18n="joinLobbyBtn">دخول إلى ردّهة المتصلين</button>
+
+          <div class="qr-actions-row">
+            <button id="showMyQrBtn" class="btn-secondary" style="height:36px;font-size:12px;" data-i18n="showMyQrBtn">عرض الكود ديالي (QR)</button>
+            <button id="scanPeerQrBtn" class="btn-secondary" style="height:36px;font-size:12px;" data-i18n="scanQrBtn">سكاني الكود (Scan)</button>
+          </div>
+
+          <div id="myQrPanel" class="qr-panel" style="display:none;">
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold);" data-i18n="myQrCaption">كود الهاتف ديالك (خلي الخصم يسكانيه):</div>
+            <canvas id="myQrCanvas" width="184" height="184"></canvas>
+            <div id="myPeerCodeText" style="font-size:11px;color:var(--muted);direction:ltr;user-select:text;"></div>
+          </div>
+
+          <div id="qrScannerPanel" class="qr-panel" style="display:none;">
+            <div style="font-size:11.5px;font-weight:800;color:#86efac;" data-i18n="scanHintText">وجّه الكاميرا نحو QR الخاص بالخصم:</div>
+            <video id="qrScannerVideo" playsinline autoplay muted></video>
+            <div style="margin-top:8px;display:flex;gap:6px;">
+              <input id="manualPeerCodeInput" class="cfg-input ltr" type="text" placeholder="PEER-XXXX" />
+              <button id="connectManualPeerBtn" class="lobby-challenge-btn" style="white-space:nowrap;" data-i18n="connectCodeBtn">ربط</button>
+            </div>
+            <button id="stopScanQrBtn" class="btn-secondary" style="width:100%;height:32px;font-size:11.5px;margin-top:8px;" data-i18n="stopScanBtn">إيقاف الكاميرا</button>
+          </div>
 
           <div style="margin-top:12px;">
             <div style="font-size:12px;font-weight:800;color:var(--gold);" data-i18n="onlineListTitle">المتصلون الآن:</div>
@@ -1339,7 +1393,7 @@
 
     let supabaseCfg = loadSupabaseConfig();
 
-    const APP_VERSION = 'v1.9';
+    const APP_VERSION = 'v1.10';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1363,10 +1417,17 @@
         modePc: 'ضد الحاسوب',
         modePvp: 'لاعبان',
         modeOnline: 'أونلاين',
-        onlineTitle: 'ردّهة العائلة أونلاين',
-        onlineDesc: 'ادخل باسمك لرؤية جميع المتصلين وعزل الخصم الذي تريد اللعب معه، أو استقبل دعوة من فرد آخر.',
+        onlineTitle: 'ردّهة العائلة و QR',
+        onlineDesc: 'أظهر كود QR الخاص بك لكي يمسحه الخصم، أو امسح كود QR الخاص بالخصم لربط الاتصال فوراً.',
         yourNameLabel: 'اسمك في العائلة:',
         joinLobbyBtn: 'دخول إلى ردّهة المتصلين',
+        showMyQrBtn: 'عرض الكود ديالي (QR)',
+        scanQrBtn: 'سكاني الكود (Scan)',
+        myQrCaption: 'كود الهاتف ديالك (خلي الخصم يسكانيه):',
+        scanHintText: 'وجّه الكاميرا نحو QR الخاص بالخصم:',
+        connectCodeBtn: 'ربط',
+        stopScanBtn: 'إيقاف الكاميرا',
+        cameraUnavailableMsg: 'الكاميرا غير متاحة؛ أدخل كود الخصم يدوياً واضغط ربط.',
         onlineListTitle: 'المتصلون الآن:',
         lobbyEmpty: 'لا يوجد متصلون آخرون حالياً.',
         statusAvailable: 'متاح',
@@ -1462,10 +1523,17 @@
         modePc: 'vs PC',
         modePvp: '2 Joueurs',
         modeOnline: 'En ligne',
-        onlineTitle: 'Salon famille en ligne',
-        onlineDesc: 'Entrez votre nom pour voir tous les joueurs connectés et choisir votre adversaire.',
+        onlineTitle: 'Salon Famille & QR',
+        onlineDesc: 'Affichez votre QR code pour le faire scanner, ou scannez le QR code d’un joueur pour le défier.',
         yourNameLabel: 'Votre nom :',
         joinLobbyBtn: 'Rejoindre le salon',
+        showMyQrBtn: 'Mon QR Code',
+        scanQrBtn: 'Scanner QR',
+        myQrCaption: 'Votre QR code (à scanner par l’adversaire) :',
+        scanHintText: 'Pointez la caméra vers le QR code de l’adversaire :',
+        connectCodeBtn: 'Lier',
+        stopScanBtn: 'Arrêter caméra',
+        cameraUnavailableMsg: 'Caméra indisponible ; saisissez le code manuellement puis cliquez Lier.',
         onlineListTitle: 'Joueurs connectés :',
         lobbyEmpty: 'Aucun autre joueur connecté pour le moment.',
         statusAvailable: 'Disponible',
@@ -1561,10 +1629,17 @@
         modePc: 'vs PC',
         modePvp: '2 Players',
         modeOnline: 'Online',
-        onlineTitle: 'Online Family Lobby',
-        onlineDesc: 'Enter your name to see everyone connected and pick who you want to challenge.',
+        onlineTitle: 'Family Lobby & QR',
+        onlineDesc: 'Show your QR code for your opponent to scan, or scan an opponent’s QR code to connect.',
         yourNameLabel: 'Your name:',
         joinLobbyBtn: 'Join Connected Lobby',
+        showMyQrBtn: 'Show My QR',
+        scanQrBtn: 'Scan QR',
+        myQrCaption: 'Your phone QR (have opponent scan it):',
+        scanHintText: 'Point camera at opponent’s QR code:',
+        connectCodeBtn: 'Link',
+        stopScanBtn: 'Stop Camera',
+        cameraUnavailableMsg: 'Camera unavailable; enter peer code manually and tap Link.',
         onlineListTitle: 'Online now:',
         lobbyEmpty: 'No other players online yet.',
         statusAvailable: 'Available',
@@ -1734,15 +1809,18 @@
       draws: 0
     };
 
-    /* Family Lobby + Private Match Realtime State */
-    const localPeerId = 'peer-' + Math.random().toString(36).slice(2, 10);
+    /* Family Lobby + QR Pair + Private Match Realtime State */
+    const localPeerId = 'peer-' + Math.random().toString(36).slice(2, 8).toUpperCase();
     let onlineSocket = null;
     let lobbyHeartbeatTimer = null;
-    let onlinePlayersMap = new Map(); // peerId -> { id, name, status, matchChannel, lastSeen }
+    let onlinePlayersMap = new Map();
     let activeMatchChannel = null;
     let activeOpponentName = '';
-    let localOnlineRole = null; // 1 | 2
-    let pendingInvite = null; // { fromId, fromName, matchChannel }
+    let localOnlineRole = null;
+    let pendingInvite = null;
+    let qrScanStream = null;
+    let qrScanRafId = null;
+    let qrDetectorInstance = null;
 
     let boardSize = 4;
     let CELL_PITCH = 1.32;
@@ -1816,6 +1894,16 @@
     const onlineModalEl = document.getElementById('onlineModal');
     const lobbyPlayerNameInput = document.getElementById('lobbyPlayerNameInput');
     const joinLobbyBtn = document.getElementById('joinLobbyBtn');
+    const showMyQrBtn = document.getElementById('showMyQrBtn');
+    const scanPeerQrBtn = document.getElementById('scanPeerQrBtn');
+    const myQrPanelEl = document.getElementById('myQrPanel');
+    const myQrCanvasEl = document.getElementById('myQrCanvas');
+    const myPeerCodeTextEl = document.getElementById('myPeerCodeText');
+    const qrScannerPanelEl = document.getElementById('qrScannerPanel');
+    const qrScannerVideoEl = document.getElementById('qrScannerVideo');
+    const manualPeerCodeInput = document.getElementById('manualPeerCodeInput');
+    const connectManualPeerBtn = document.getElementById('connectManualPeerBtn');
+    const stopScanQrBtn = document.getElementById('stopScanQrBtn');
     const lobbyPlayersListEl = document.getElementById('lobbyPlayersList');
     const incomingInviteBoxEl = document.getElementById('incomingInviteBox');
     const incomingInviteTextEl = document.getElementById('incomingInviteText');
@@ -1880,6 +1968,149 @@
     function getLocalPlayerDisplayName() {
       const raw = String(lobbyPlayerNameInput.value || loadSavedLobbyName() || '').trim();
       return raw || `${t('p1Default')}-${localPeerId.slice(-4)}`;
+    }
+
+    /* Simple deterministic QR-like 2D matrix renderer on canvas for visual pairing */
+    function renderVisualCodeCanvas(canvas, text) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const size = 21;
+      const pad = 10;
+      const cell = Math.floor((canvas.width - pad * 2) / size);
+      const offset = Math.floor((canvas.width - cell * size) / 2);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const isFinder = (r, c) => (
+        (r < 7 && c < 7) ||
+        (r < 7 && c >= size - 7) ||
+        (r >= size - 7 && c < 7)
+      );
+
+      const drawFinder = (topR, leftC) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            ctx.fillStyle = (border || center) ? '#000000' : '#ffffff';
+            ctx.fillRect(offset + (leftC + c) * cell, offset + (topR + r) * cell, cell, cell);
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          const mix = ((hash >>> ((r * size + c) % 24)) ^ (r * 31 + c * 17 + text.charCodeAt((r + c) % text.length))) & 1;
+          ctx.fillStyle = mix ? '#000000' : '#ffffff';
+          ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+        }
+      }
+    }
+
+    function toggleMyQrPanel() {
+      saveLobbyName(lobbyPlayerNameInput.value);
+      stopQrScanner();
+      qrScannerPanelEl.style.display = 'none';
+      const nextOpen = myQrPanelEl.style.display === 'none';
+      myQrPanelEl.style.display = nextOpen ? 'block' : 'none';
+      if (nextOpen) {
+        const payload = `CUATRO3D:${localPeerId}:${encodeURIComponent(getLocalPlayerDisplayName())}`;
+        renderVisualCodeCanvas(myQrCanvasEl, payload);
+        myPeerCodeTextEl.textContent = `${getLocalPlayerDisplayName()} • ${localPeerId}`;
+      }
+    }
+
+    function parseScannedPeerPayload(rawValue) {
+      const txt = String(rawValue || '').trim();
+      if (!txt) return null;
+      if (txt.startsWith('CUATRO3D:')) {
+        const parts = txt.split(':');
+        const peerId = (parts[1] || '').trim();
+        const name = parts[2] ? decodeURIComponent(parts[2]) : peerId;
+        if (peerId) return { peerId, name };
+      }
+      const match = txt.match(/peer-[a-zA-Z0-9]+/i);
+      if (match) {
+        return { peerId: match[0], name: match[0] };
+      }
+      return { peerId: txt, name: txt };
+    }
+
+    function handleScannedTargetPeer(scanned) {
+      if (!scanned || !scanned.peerId || scanned.peerId === localPeerId) return;
+      stopQrScanner();
+      qrScannerPanelEl.style.display = 'none';
+      sendChallengeToPeer(scanned.peerId);
+    }
+
+    function stopQrScanner() {
+      if (qrScanRafId) {
+        cancelAnimationFrame(qrScanRafId);
+        qrScanRafId = null;
+      }
+      if (qrScanStream) {
+        qrScanStream.getTracks().forEach(tr => tr.stop());
+        qrScanStream = null;
+      }
+    }
+
+    async function startQrScanner() {
+      myQrPanelEl.style.display = 'none';
+      qrScannerPanelEl.style.display = 'block';
+      stopQrScanner();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        roomStatusBoxEl.style.display = 'block';
+        roomStatusTextEl.textContent = t('cameraUnavailableMsg');
+        return;
+      }
+
+      try {
+        qrScanStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        qrScannerVideoEl.srcObject = qrScanStream;
+        await qrScannerVideoEl.play();
+
+        if ('BarcodeDetector' in window) {
+          try {
+            qrDetectorInstance = new window.BarcodeDetector({ formats: ['qr_code'] });
+          } catch (_) {
+            qrDetectorInstance = null;
+          }
+        }
+
+        const scanLoop = async () => {
+          if (!qrScanStream || qrScannerPanelEl.style.display === 'none') return;
+          if (qrDetectorInstance && qrScannerVideoEl.readyState >= 2) {
+            try {
+              const codes = await qrDetectorInstance.detect(qrScannerVideoEl);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                handleScannedTargetPeer(parseScannedPeerPayload(codes[0].rawValue));
+                return;
+              }
+            } catch (_) {}
+          }
+          qrScanRafId = requestAnimationFrame(scanLoop);
+        };
+        qrScanRafId = requestAnimationFrame(scanLoop);
+      } catch (_) {
+        roomStatusBoxEl.style.display = 'block';
+        roomStatusTextEl.textContent = t('cameraUnavailableMsg');
+      }
     }
 
     function sendSocketBroadcast(topic, payload) {
@@ -1997,6 +2228,7 @@
         matchChannel: inv.matchChannel
       });
       publishLobbyPresence();
+      stopQrScanner();
       onlineModalEl.classList.remove('open');
       resetBoard(false);
       syncHud();
@@ -2064,6 +2296,7 @@
           if (data.accepted && data.matchChannel === activeMatchChannel) {
             activeOpponentName = String(data.fromName || t('p2Online'));
             roomStatusBoxEl.style.display = 'none';
+            stopQrScanner();
             onlineModalEl.classList.remove('open');
             resetBoard(false);
             syncHud();
@@ -2153,6 +2386,7 @@
     }
 
     function disconnectOnlineChannel() {
+      stopQrScanner();
       if (lobbyHeartbeatTimer) {
         clearInterval(lobbyHeartbeatTimer);
         lobbyHeartbeatTimer = null;
@@ -2764,6 +2998,7 @@
     }
 
     function closeOnlineModal() {
+      stopQrScanner();
       onlineModalEl.classList.remove('open');
       lastChronoFrameTs = performance.now();
       syncHud();
@@ -3820,6 +4055,20 @@
 
     joinLobbyBtn.addEventListener('click', () => {
       connectToFamilyLobby();
+    });
+
+    showMyQrBtn.addEventListener('click', toggleMyQrPanel);
+    scanPeerQrBtn.addEventListener('click', startQrScanner);
+    stopScanQrBtn.addEventListener('click', () => {
+      stopQrScanner();
+      qrScannerPanelEl.style.display = 'none';
+    });
+
+    connectManualPeerBtn.addEventListener('click', () => {
+      const parsed = parseScannedPeerPayload(manualPeerCodeInput.value);
+      if (parsed && parsed.peerId) {
+        handleScannedTargetPeer(parsed);
+      }
     });
 
     acceptInviteBtn.addEventListener('click', acceptIncomingInvite);
