@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D v1.10</title>
+  <title>CUATRO 3D v1.11</title>
   <style>
     :root {
       --bg: #000000;
@@ -54,7 +54,6 @@
       overflow: hidden;
     }
 
-    /* Top HUD */
     .hud-top {
       z-index: 10;
       padding: 8px 10px 4px;
@@ -167,7 +166,6 @@
       color: var(--text);
     }
 
-    /* 3 Score / Status Cards */
     .cards-row {
       display: grid;
       grid-template-columns: 1fr 1.12fr 1fr;
@@ -253,7 +251,6 @@
       white-space: nowrap;
     }
 
-    /* Turn Chrono Circle */
     .chrono-wrap {
       display: none;
       align-items: center;
@@ -367,7 +364,6 @@
       max-width: 100%;
     }
 
-    /* 3D Viewport */
     #viewport-wrap {
       position: relative;
       flex: 1;
@@ -399,7 +395,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -418,7 +413,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       max-height: 92dvh;
       overflow-y: auto;
       background: linear-gradient(180deg, #161b24 0%, #0b0e14 100%);
@@ -580,20 +575,29 @@
       user-select: text;
     }
 
-    .cfg-input {
+    .cfg-input, .cfg-textarea {
       width: 100%;
-      height: 35px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: #080b10;
       color: var(--text);
       font-family: inherit;
-      font-size: 12px;
-      padding: 0 9px;
+      font-size: 11.5px;
       user-select: text;
     }
 
-    .cfg-input.ltr {
+    .cfg-input {
+      height: 35px;
+      padding: 0 9px;
+    }
+
+    .cfg-textarea {
+      min-height: 68px;
+      padding: 7px 9px;
+      resize: vertical;
+    }
+
+    .cfg-input.ltr, .cfg-textarea.ltr {
       direction: ltr;
       text-align: left;
     }
@@ -624,58 +628,11 @@
 
     #qrScannerVideo {
       width: 100%;
-      max-height: 200px;
+      max-height: 190px;
       border-radius: 10px;
       background: #000000;
       object-fit: cover;
       margin-top: 6px;
-    }
-
-    .lobby-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 150px;
-      overflow-y: auto;
-      margin-top: 8px;
-    }
-
-    .lobby-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(12, 15, 20, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-    }
-
-    .lobby-challenge-btn {
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(34, 197, 94, 0.55);
-      background: rgba(34, 197, 94, 0.16);
-      color: #bbf7d0;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .lobby-challenge-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .invite-box {
-      background: rgba(230, 184, 76, 0.12);
-      border: 1px solid rgba(230, 184, 76, 0.55);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 10px;
-      font-size: 12px;
     }
 
     .room-code-box {
@@ -689,7 +646,6 @@
       line-height: 1.5;
     }
 
-    /* Football-style Match Scoreboard */
     .match-scoreboard {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.13);
@@ -768,7 +724,6 @@
       font-weight: 800;
     }
 
-    /* Compact Match History Box */
     .history-panel {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -909,7 +864,6 @@
       cursor: pointer;
     }
 
-    /* Bottom HUD */
     .hud-bottom {
       z-index: 10;
       padding: 4px 10px 10px;
@@ -1015,7 +969,7 @@
             <option value="ai-phone" data-i18n="modePhone">ضد الهاتف</option>
             <option value="ai-pc" data-i18n="modePc">ضد الحاسوب</option>
             <option value="pvp" data-i18n="modePvp">لاعبان</option>
-            <option value="online" data-i18n="modeOnline">أونلاين</option>
+            <option value="online" data-i18n="modeOnline">ربط مباشر P2P</option>
           </select>
           <select id="diffSelect" class="pill-select" aria-label="مستوى الصعوبة">
             <option value="easy" data-i18n="diffEasy">سهل</option>
@@ -1033,7 +987,7 @@
         <div class="brand-box">
           <div>
             <div class="brand-title-row">
-              <span class="version-chip" id="hudVersion">v1.10</span>
+              <span class="version-chip" id="hudVersion">v1.11</span>
               <span class="brand-title">CUATRO 3D</span>
             </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
@@ -1126,7 +1080,7 @@
         <div class="modal-icon">🎲</div>
         <div class="intro-header-line">
           <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
-          <span class="intro-version-pill">v1.10</span>
+          <span class="intro-version-pill">v1.11</span>
         </div>
         <div id="introDesc" class="modal-desc">
           لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
@@ -1146,93 +1100,73 @@
       </div>
     </div>
 
-    <!-- Mode Menu Modal (Right after Start) -->
+    <!-- Mode Menu Modal -->
     <div id="modeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modeModalTitle">
       <div class="modal-card">
         <div class="modal-icon">🎮</div>
         <div id="modeModalTitle" class="modal-title intro-title" data-i18n="modeModalTitle">كيف تريد اللعب؟</div>
         <div id="modeModalDesc" class="modal-desc" data-i18n="modeModalDesc">
-          اختر اللعب منفرداً ضد الهاتف أو الحاسوب، أو وضع لاعبين، أو اللعب أونلاين مع لاعب آخر.
+          اختر اللعب منفرداً ضد الهاتف أو الحاسوب، أو وضع لاعبين، أو الربط المباشر P2P بدون سيرفر.
         </div>
         <div class="starter-choices">
           <button id="pickModePhoneBtn" class="starter-choice-btn">📱 <span data-i18n="modePhone">ضد الهاتف</span></button>
           <button id="pickModePcBtn" class="starter-choice-btn">💻 <span data-i18n="modePc">ضد الحاسوب</span></button>
           <button id="pickModePvpBtn" class="starter-choice-btn">👥 <span data-i18n="modePvp">لاعبان</span></button>
-          <button id="pickModeOnlineBtn" class="starter-choice-btn">🌐 <span data-i18n="modeOnline">أونلاين</span></button>
+          <button id="pickModeOnlineBtn" class="starter-choice-btn">📡 <span data-i18n="modeOnline">ربط مباشر P2P</span></button>
         </div>
       </div>
     </div>
 
-    <!-- Online Family Lobby + QR Pair Modal -->
+    <!-- Zero-Server Direct WebRTC P2P Pairing Modal -->
     <div id="onlineModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="onlineModalTitle">
       <div class="modal-card">
-        <div class="modal-icon">🌐</div>
-        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">ردّهة العائلة و QR</div>
+        <div class="modal-icon">📡</div>
+        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">ربط مباشر P2P بلا سيرفر</div>
         <div id="onlineModalDesc" class="modal-desc" data-i18n="onlineDesc">
-          أظهر كود QR الخاص بك لكي يمسحه الخصم، أو امسح كود QR الخاص بالخصم لربط الاتصال فوراً.
+          ربط مباشر بين هاتفين على نفس الويفي عبر WebRTC بدون Supabase وبدون أي سيرفر عبر تبادل كود Offer / Answer.
         </div>
 
         <div class="tournament-config-box">
           <label class="round-field" style="margin-bottom:8px;">
-            <span data-i18n="yourNameLabel">اسمك في العائلة:</span>
+            <span data-i18n="yourNameLabel">اسمك:</span>
             <input id="lobbyPlayerNameInput" class="cfg-input" type="text" maxlength="20" placeholder="مثلاً: عبد الرحيم" />
           </label>
-          <button id="joinLobbyBtn" class="btn-primary" style="width:100%;" data-i18n="joinLobbyBtn">دخول إلى ردّهة المتصلين</button>
 
           <div class="qr-actions-row">
-            <button id="showMyQrBtn" class="btn-secondary" style="height:36px;font-size:12px;" data-i18n="showMyQrBtn">عرض الكود ديالي (QR)</button>
-            <button id="scanPeerQrBtn" class="btn-secondary" style="height:36px;font-size:12px;" data-i18n="scanQrBtn">سكاني الكود (Scan)</button>
+            <button id="createOfferBtn" class="btn-primary" style="height:36px;font-size:11.5px;" data-i18n="createOfferBtn">1. إنشاء كود الدعوة</button>
+            <button id="makeAnswerBtn" class="btn-secondary" style="height:36px;font-size:11.5px;" data-i18n="makeAnswerBtn">2. توليد كود الجواب</button>
+          </div>
+
+          <div class="qr-actions-row">
+            <button id="applyAnswerBtn" class="btn-secondary" style="height:36px;font-size:11.5px;" data-i18n="applyAnswerBtn">3. إتمام الربط</button>
+            <button id="scanPeerQrBtn" class="btn-secondary" style="height:36px;font-size:11.5px;" data-i18n="scanQrBtn">سكاني الكود</button>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label class="round-field">
+              <span data-i18n="signalBoxLabel">كود الإشارة (انسخه للهاتف الآخر أو الصق الكود القادم منه):</span>
+              <textarea id="signalTextBox" class="cfg-textarea ltr" placeholder="سيظهر هنا كود الدعوة أو الجواب..."></textarea>
+            </label>
+            <div class="qr-actions-row" style="margin-top:6px;">
+              <button id="copySignalBtn" class="btn-secondary" style="height:32px;font-size:11px;" data-i18n="copyCodeBtn">نسخ الكود</button>
+              <button id="showSignalQrBtn" class="btn-secondary" style="height:32px;font-size:11px;" data-i18n="showMyQrBtn">عرض QR للكود</button>
+            </div>
           </div>
 
           <div id="myQrPanel" class="qr-panel" style="display:none;">
-            <div style="font-size:11.5px;font-weight:800;color:var(--gold);" data-i18n="myQrCaption">كود الهاتف ديالك (خلي الخصم يسكانيه):</div>
-            <canvas id="myQrCanvas" width="184" height="184"></canvas>
-            <div id="myPeerCodeText" style="font-size:11px;color:var(--muted);direction:ltr;user-select:text;"></div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold);" data-i18n="myQrCaption">رمز الإشارة للعرض:</div>
+            <canvas id="myQrCanvas" width="168" height="168"></canvas>
           </div>
 
           <div id="qrScannerPanel" class="qr-panel" style="display:none;">
-            <div style="font-size:11.5px;font-weight:800;color:#86efac;" data-i18n="scanHintText">وجّه الكاميرا نحو QR الخاص بالخصم:</div>
+            <div style="font-size:11.5px;font-weight:800;color:#86efac;" data-i18n="scanHintText">وجّه الكاميرا نحو الكود:</div>
             <video id="qrScannerVideo" playsinline autoplay muted></video>
-            <div style="margin-top:8px;display:flex;gap:6px;">
-              <input id="manualPeerCodeInput" class="cfg-input ltr" type="text" placeholder="PEER-XXXX" />
-              <button id="connectManualPeerBtn" class="lobby-challenge-btn" style="white-space:nowrap;" data-i18n="connectCodeBtn">ربط</button>
-            </div>
             <button id="stopScanQrBtn" class="btn-secondary" style="width:100%;height:32px;font-size:11.5px;margin-top:8px;" data-i18n="stopScanBtn">إيقاف الكاميرا</button>
-          </div>
-
-          <div style="margin-top:12px;">
-            <div style="font-size:12px;font-weight:800;color:var(--gold);" data-i18n="onlineListTitle">المتصلون الآن:</div>
-            <div id="lobbyPlayersList" class="lobby-list">
-              <div class="history-empty" data-i18n="lobbyEmpty">اضغط «دخول إلى ردّهة المتصلين» لعرض المتصلين.</div>
-            </div>
-          </div>
-
-          <div id="incomingInviteBox" class="invite-box" style="display:none;">
-            <div id="incomingInviteText" style="font-weight:800;margin-bottom:8px;"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <button id="acceptInviteBtn" class="btn-primary" style="height:36px;font-size:12px;" data-i18n="acceptBtn">قبول</button>
-              <button id="declineInviteBtn" class="btn-secondary" style="height:36px;font-size:12px;" data-i18n="declineBtn">رفض</button>
-            </div>
           </div>
 
           <div id="roomStatusBox" class="room-code-box" style="display:none;">
             <div id="roomStatusText"></div>
           </div>
-
-          <details style="margin-top:10px;">
-            <summary style="cursor:pointer;font-size:11.5px;color:var(--muted);font-weight:700;" data-i18n="sbCfgTitle">إعدادات Supabase (تحفظ محلياً)</summary>
-            <div style="margin-top:8px;">
-              <label class="round-field" style="margin-bottom:6px;">
-                <span>Project URL</span>
-                <input id="sbUrlInput" class="cfg-input ltr" type="url" placeholder="https://xxxx.supabase.co" />
-              </label>
-              <label class="round-field" style="margin-bottom:8px;">
-                <span>Anon Public Key</span>
-                <input id="sbKeyInput" class="cfg-input ltr" type="password" placeholder="eyJ..." />
-              </label>
-              <button id="saveSbCfgBtn" class="btn-secondary" style="width:100%;height:34px;font-size:12px;" data-i18n="saveCfgBtn">حفظ الإعدادات</button>
-            </div>
-          </details>
         </div>
 
         <div class="modal-actions single">
@@ -1279,7 +1213,7 @@
       </div>
     </div>
 
-    <!-- Starter Picker Modal (Before First Move in PvP) -->
+    <!-- Starter Picker Modal -->
     <div id="starterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="starterTitle">
       <div class="modal-card">
         <div class="modal-icon">👥</div>
@@ -1348,36 +1282,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    /* =========================================================================
-       Supabase Realtime Config (Public Anon Key only - never put secret keys here)
-       ========================================================================= */
-    const DEFAULT_SUPABASE_URL = '';
-    const DEFAULT_SUPABASE_ANON_KEY = '';
-    const SB_CFG_STORAGE_KEY = 'cuatro3d_supabase_cfg_v1';
     const LOBBY_NAME_STORAGE_KEY = 'cuatro3d_lobby_name_v1';
-
-    function loadSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(SB_CFG_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            url: String(parsed.url || '').trim() || DEFAULT_SUPABASE_URL,
-            anonKey: String(parsed.anonKey || '').trim() || DEFAULT_SUPABASE_ANON_KEY
-          };
-        }
-      } catch (_) {}
-      return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
-    }
-
-    function saveSupabaseConfig(url, anonKey) {
-      try {
-        localStorage.setItem(SB_CFG_STORAGE_KEY, JSON.stringify({
-          url: String(url || '').trim(),
-          anonKey: String(anonKey || '').trim()
-        }));
-      } catch (_) {}
-    }
 
     function loadSavedLobbyName() {
       try {
@@ -1391,9 +1296,7 @@
       try { localStorage.setItem(LOBBY_NAME_STORAGE_KEY, String(name || '').trim()); } catch (_) {}
     }
 
-    let supabaseCfg = loadSupabaseConfig();
-
-    const APP_VERSION = 'v1.10';
+    const APP_VERSION = 'v1.11';
     const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
     const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
     const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
@@ -1407,7 +1310,7 @@
         langLabel: 'AR',
         subtitle: 'أكمل خطاً كاملاً حسب حجم اللوحة',
         modeModalTitle: 'كيف تريد اللعب؟',
-        modeModalDesc: 'اختر اللعب منفرداً ضد الهاتف أو الحاسوب، أو وضع لاعبين، أو اللعب أونلاين مع لاعب آخر.',
+        modeModalDesc: 'اختر اللعب منفرداً ضد الهاتف أو الحاسوب، أو وضع لاعبين، أو الربط المباشر P2P بدون سيرفر.',
         formatTitle: 'اختر نمط الجولات',
         formatDesc: 'ماتش عادي بحرية كاملة، أو مسابقة متدرجة (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) بقفل الحجم والصعوبة والوقت.',
         roundsPerStageTitle: 'عدد الجولات لكل مرحلة في المسابقة:',
@@ -1416,33 +1319,25 @@
         modePhone: 'ضد الهاتف',
         modePc: 'ضد الحاسوب',
         modePvp: 'لاعبان',
-        modeOnline: 'أونلاين',
-        onlineTitle: 'ردّهة العائلة و QR',
-        onlineDesc: 'أظهر كود QR الخاص بك لكي يمسحه الخصم، أو امسح كود QR الخاص بالخصم لربط الاتصال فوراً.',
-        yourNameLabel: 'اسمك في العائلة:',
-        joinLobbyBtn: 'دخول إلى ردّهة المتصلين',
-        showMyQrBtn: 'عرض الكود ديالي (QR)',
-        scanQrBtn: 'سكاني الكود (Scan)',
-        myQrCaption: 'كود الهاتف ديالك (خلي الخصم يسكانيه):',
-        scanHintText: 'وجّه الكاميرا نحو QR الخاص بالخصم:',
-        connectCodeBtn: 'ربط',
+        modeOnline: 'ربط مباشر P2P',
+        onlineTitle: 'ربط مباشر P2P بلا سيرفر',
+        onlineDesc: 'اتصال مباشر WebRTC بين هاتفين على نفس الويفي بدون أي سيرفر عبر تبادل كود Offer / Answer.',
+        yourNameLabel: 'اسمك:',
+        createOfferBtn: '1. إنشاء كود الدعوة',
+        makeAnswerBtn: '2. توليد كود الجواب',
+        applyAnswerBtn: '3. إتمام الربط',
+        scanQrBtn: 'سكاني الكود',
+        signalBoxLabel: 'كود الإشارة (انسخه للهاتف الآخر أو الصق الكود القادم منه):',
+        copyCodeBtn: 'نسخ الكود',
+        showMyQrBtn: 'عرض QR للكود',
+        myQrCaption: 'رمز الإشارة للعرض:',
+        scanHintText: 'وجّه الكاميرا نحو الكود:',
         stopScanBtn: 'إيقاف الكاميرا',
-        cameraUnavailableMsg: 'الكاميرا غير متاحة؛ أدخل كود الخصم يدوياً واضغط ربط.',
-        onlineListTitle: 'المتصلون الآن:',
-        lobbyEmpty: 'لا يوجد متصلون آخرون حالياً.',
-        statusAvailable: 'متاح',
-        statusBusy: 'في مباراة',
-        challengeBtn: 'تحدّى',
-        inviteSentMsg: 'تم إرسال الدعوة، في انتظار القبول...',
-        inviteDeclinedMsg: 'تم رفض الدعوة من طرف اللاعب الآخر.',
-        incomingInvitePrefix: 'دعوة لعب من:',
-        acceptBtn: 'قبول',
-        declineBtn: 'رفض',
-        sbCfgTitle: 'إعدادات Supabase (تحفظ محلياً)',
-        saveCfgBtn: 'حفظ الإعدادات',
-        cfgSavedMsg: 'تم حفظ إعدادات Supabase بنجاح.',
+        cameraUnavailableMsg: 'الكاميرا غير متاحة؛ انسخ أو الصق كود الإشارة مباشرة في المربع.',
+        offerReadyMsg: 'تم توليد كود الدعوة (Offer). أرسله للهاتف الثاني ليولّد الجواب (Answer).',
+        answerReadyMsg: 'تم توليد كود الجواب (Answer). أرسله للهاتف الأول ثم اضغط «3. إتمام الربط».',
+        p2pConnectedMsg: 'تم الربط المباشر WebRTC بنجاح بدون سيرفر!',
         backBtn: 'رجوع',
-        onlineConfigMissing: 'أدخل Project URL وAnon Public Key ثم اضغط حفظ الإعدادات.',
         diffEasy: 'سهل',
         diffMed: 'متوسط',
         diffHard: 'صعب',
@@ -1450,7 +1345,7 @@
         p2Phone: 'الهاتف',
         p2Pc: 'الحاسوب',
         p2Pvp: 'ضيف',
-        p2Online: 'لاعب أونلاين',
+        p2Online: 'الطرف الآخر',
         yourTurn: 'دورك الآن',
         waiting: 'في الانتظار...',
         thinking: 'يفكر...',
@@ -1467,8 +1362,8 @@
         winPvp1Desc: 'أكملت خط فوز كاملاً.',
         winPvp2: 'فاز ضيف.',
         winPvp2Desc: 'أكمل ضيف خط فوز كاملاً.',
-        winOnline2: 'فاز اللاعب الآخر.',
-        winOnline2Desc: 'أكمل اللاعب الآخر خط فوز كاملاً.',
+        winOnline2: 'فاز الطرف الآخر.',
+        winOnline2Desc: 'أكمل الطرف الآخر خط فوز كاملاً.',
         drawDesc: 'امتلأت اللوحة دون اكتمال أي خط فوز.',
         stageDoneTitle: 'اكتملت المرحلة',
         stageDoneDesc: 'تم إنهاء جولات هذه المرحلة والانتقال تلقائياً إلى المرحلة التالية.',
@@ -1513,7 +1408,7 @@
         langLabel: 'FR',
         subtitle: 'Alignez une ligne complète selon la taille',
         modeModalTitle: 'Comment voulez-vous jouer ?',
-        modeModalDesc: 'Choisissez de jouer seul contre le Téléphone ou le PC, en 2 Joueurs, ou en ligne.',
+        modeModalDesc: 'Choisissez de jouer seul contre le Téléphone ou le PC, en 2 Joueurs, ou en P2P direct sans serveur.',
         formatTitle: 'Choisissez le format',
         formatDesc: 'Match libre ou tournoi progressif (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) avec verrouillage de la taille, difficulté et chrono.',
         roundsPerStageTitle: 'Manches par étape du tournoi :',
@@ -1522,33 +1417,25 @@
         modePhone: 'vs Téléphone',
         modePc: 'vs PC',
         modePvp: '2 Joueurs',
-        modeOnline: 'En ligne',
-        onlineTitle: 'Salon Famille & QR',
-        onlineDesc: 'Affichez votre QR code pour le faire scanner, ou scannez le QR code d’un joueur pour le défier.',
+        modeOnline: 'P2P Direct',
+        onlineTitle: 'P2P Direct sans serveur',
+        onlineDesc: 'Connexion WebRTC directe entre deux téléphones sur le même Wi-Fi sans serveur via Offer / Answer.',
         yourNameLabel: 'Votre nom :',
-        joinLobbyBtn: 'Rejoindre le salon',
-        showMyQrBtn: 'Mon QR Code',
+        createOfferBtn: '1. Créer Offer',
+        makeAnswerBtn: '2. Créer Answer',
+        applyAnswerBtn: '3. Finaliser lien',
         scanQrBtn: 'Scanner QR',
-        myQrCaption: 'Votre QR code (à scanner par l’adversaire) :',
-        scanHintText: 'Pointez la caméra vers le QR code de l’adversaire :',
-        connectCodeBtn: 'Lier',
+        signalBoxLabel: 'Code de signalisation (copiez ou collez le code reçu) :',
+        copyCodeBtn: 'Copier',
+        showMyQrBtn: 'Afficher QR',
+        myQrCaption: 'QR de signalisation :',
+        scanHintText: 'Pointez la caméra vers le QR :',
         stopScanBtn: 'Arrêter caméra',
-        cameraUnavailableMsg: 'Caméra indisponible ; saisissez le code manuellement puis cliquez Lier.',
-        onlineListTitle: 'Joueurs connectés :',
-        lobbyEmpty: 'Aucun autre joueur connecté pour le moment.',
-        statusAvailable: 'Disponible',
-        statusBusy: 'En match',
-        challengeBtn: 'Défier',
-        inviteSentMsg: 'Invitation envoyée, en attente de réponse...',
-        inviteDeclinedMsg: 'Invitation refusée.',
-        incomingInvitePrefix: 'Invitation de :',
-        acceptBtn: 'Accepter',
-        declineBtn: 'Refuser',
-        sbCfgTitle: 'Paramètres Supabase (enregistrés localement)',
-        saveCfgBtn: 'Enregistrer',
-        cfgSavedMsg: 'Paramètres Supabase enregistrés.',
+        cameraUnavailableMsg: 'Caméra indisponible ; copiez ou collez le code directement.',
+        offerReadyMsg: 'Offer générée. Envoyez-la à l’autre téléphone pour créer la Answer.',
+        answerReadyMsg: 'Answer générée. Envoyez-la au premier téléphone puis cliquez « 3. Finaliser lien ».',
+        p2pConnectedMsg: 'Connexion WebRTC directe établie sans serveur !',
         backBtn: 'Retour',
-        onlineConfigMissing: 'Renseignez Project URL et Anon Public Key puis cliquez Enregistrer.',
         diffEasy: 'Facile',
         diffMed: 'Moyen',
         diffHard: 'Difficile',
@@ -1556,7 +1443,7 @@
         p2Phone: 'Téléphone',
         p2Pc: 'PC',
         p2Pvp: 'Invité',
-        p2Online: 'Joueur en ligne',
+        p2Online: 'Adversaire',
         yourTurn: 'Votre tour',
         waiting: 'En attente...',
         thinking: 'Réflexion...',
@@ -1619,7 +1506,7 @@
         langLabel: 'EN',
         subtitle: 'Complete a full line for the board size',
         modeModalTitle: 'How do you want to play?',
-        modeModalDesc: 'Choose solo play against Phone or PC, 2 Players mode, or Online multiplayer.',
+        modeModalDesc: 'Choose solo play against Phone or PC, 2 Players mode, or zero-server P2P.',
         formatTitle: 'Choose Match Format',
         formatDesc: 'Free match with full freedom, or progressive tournament (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) locking size, difficulty, and timer.',
         roundsPerStageTitle: 'Rounds per tournament stage:',
@@ -1628,33 +1515,25 @@
         modePhone: 'vs Phone',
         modePc: 'vs PC',
         modePvp: '2 Players',
-        modeOnline: 'Online',
-        onlineTitle: 'Family Lobby & QR',
-        onlineDesc: 'Show your QR code for your opponent to scan, or scan an opponent’s QR code to connect.',
+        modeOnline: 'Direct P2P',
+        onlineTitle: 'Zero-Server Direct P2P',
+        onlineDesc: 'Direct WebRTC connection between two phones on the same Wi-Fi with zero server via Offer / Answer exchange.',
         yourNameLabel: 'Your name:',
-        joinLobbyBtn: 'Join Connected Lobby',
-        showMyQrBtn: 'Show My QR',
+        createOfferBtn: '1. Create Offer',
+        makeAnswerBtn: '2. Create Answer',
+        applyAnswerBtn: '3. Complete Link',
         scanQrBtn: 'Scan QR',
-        myQrCaption: 'Your phone QR (have opponent scan it):',
-        scanHintText: 'Point camera at opponent’s QR code:',
-        connectCodeBtn: 'Link',
+        signalBoxLabel: 'Signaling code (copy to peer or paste code from peer):',
+        copyCodeBtn: 'Copy Code',
+        showMyQrBtn: 'Show Code QR',
+        myQrCaption: 'Signaling QR:',
+        scanHintText: 'Point camera at QR code:',
         stopScanBtn: 'Stop Camera',
-        cameraUnavailableMsg: 'Camera unavailable; enter peer code manually and tap Link.',
-        onlineListTitle: 'Online now:',
-        lobbyEmpty: 'No other players online yet.',
-        statusAvailable: 'Available',
-        statusBusy: 'In Match',
-        challengeBtn: 'Challenge',
-        inviteSentMsg: 'Invite sent, waiting for response...',
-        inviteDeclinedMsg: 'Invite declined.',
-        incomingInvitePrefix: 'Match invite from:',
-        acceptBtn: 'Accept',
-        declineBtn: 'Decline',
-        sbCfgTitle: 'Supabase Settings (saved locally)',
-        saveCfgBtn: 'Save Settings',
-        cfgSavedMsg: 'Supabase settings saved.',
+        cameraUnavailableMsg: 'Camera unavailable; copy or paste the signaling code directly.',
+        offerReadyMsg: 'Offer generated. Send it to the other phone to generate an Answer.',
+        answerReadyMsg: 'Answer generated. Send it back to the first phone, then tap « 3. Complete Link ».',
+        p2pConnectedMsg: 'Direct WebRTC P2P channel connected with zero server!',
         backBtn: 'Back',
-        onlineConfigMissing: 'Enter Project URL and Anon Public Key, then click Save Settings.',
         diffEasy: 'Easy',
         diffMed: 'Medium',
         diffHard: 'Hard',
@@ -1662,7 +1541,7 @@
         p2Phone: 'Phone',
         p2Pc: 'PC',
         p2Pvp: 'Guest',
-        p2Online: 'Online Player',
+        p2Online: 'Peer Player',
         yourTurn: 'Your turn',
         waiting: 'Waiting...',
         thinking: 'Thinking...',
@@ -1809,15 +1688,12 @@
       draws: 0
     };
 
-    /* Family Lobby + QR Pair + Private Match Realtime State */
+    /* Zero-Server Direct WebRTC State */
     const localPeerId = 'peer-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-    let onlineSocket = null;
-    let lobbyHeartbeatTimer = null;
-    let onlinePlayersMap = new Map();
-    let activeMatchChannel = null;
+    let peerConn = null;
+    let dataChannel = null;
     let activeOpponentName = '';
-    let localOnlineRole = null;
-    let pendingInvite = null;
+    let isP2pConnected = false;
     let qrScanStream = null;
     let qrScanRafId = null;
     let qrDetectorInstance = null;
@@ -1893,25 +1769,18 @@
 
     const onlineModalEl = document.getElementById('onlineModal');
     const lobbyPlayerNameInput = document.getElementById('lobbyPlayerNameInput');
-    const joinLobbyBtn = document.getElementById('joinLobbyBtn');
-    const showMyQrBtn = document.getElementById('showMyQrBtn');
+    const createOfferBtn = document.getElementById('createOfferBtn');
+    const makeAnswerBtn = document.getElementById('makeAnswerBtn');
+    const applyAnswerBtn = document.getElementById('applyAnswerBtn');
     const scanPeerQrBtn = document.getElementById('scanPeerQrBtn');
+    const signalTextBoxEl = document.getElementById('signalTextBox');
+    const copySignalBtn = document.getElementById('copySignalBtn');
+    const showSignalQrBtn = document.getElementById('showSignalQrBtn');
     const myQrPanelEl = document.getElementById('myQrPanel');
     const myQrCanvasEl = document.getElementById('myQrCanvas');
-    const myPeerCodeTextEl = document.getElementById('myPeerCodeText');
     const qrScannerPanelEl = document.getElementById('qrScannerPanel');
     const qrScannerVideoEl = document.getElementById('qrScannerVideo');
-    const manualPeerCodeInput = document.getElementById('manualPeerCodeInput');
-    const connectManualPeerBtn = document.getElementById('connectManualPeerBtn');
     const stopScanQrBtn = document.getElementById('stopScanQrBtn');
-    const lobbyPlayersListEl = document.getElementById('lobbyPlayersList');
-    const incomingInviteBoxEl = document.getElementById('incomingInviteBox');
-    const incomingInviteTextEl = document.getElementById('incomingInviteText');
-    const acceptInviteBtn = document.getElementById('acceptInviteBtn');
-    const declineInviteBtn = document.getElementById('declineInviteBtn');
-    const sbUrlInput = document.getElementById('sbUrlInput');
-    const sbKeyInput = document.getElementById('sbKeyInput');
-    const saveSbCfgBtn = document.getElementById('saveSbCfgBtn');
     const backFromOnlineBtn = document.getElementById('backFromOnlineBtn');
     const roomStatusBoxEl = document.getElementById('roomStatusBox');
     const roomStatusTextEl = document.getElementById('roomStatusText');
@@ -1956,21 +1825,33 @@
       );
     }
 
-    function isOnlineConfigured() {
-      return Boolean(
-        supabaseCfg.url &&
-        supabaseCfg.anonKey &&
-        supabaseCfg.url.startsWith('https://') &&
-        supabaseCfg.anonKey.length > 20
-      );
-    }
-
     function getLocalPlayerDisplayName() {
       const raw = String(lobbyPlayerNameInput.value || loadSavedLobbyName() || '').trim();
       return raw || `${t('p1Default')}-${localPeerId.slice(-4)}`;
     }
 
-    /* Simple deterministic QR-like 2D matrix renderer on canvas for visual pairing */
+    function encodeSignalPacket(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function decodeSignalPacket(rawText) {
+      const cleaned = String(rawText || '').trim();
+      if (!cleaned) return null;
+      const bin = atob(cleaned);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
     function renderVisualCodeCanvas(canvas, text) {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
@@ -1987,12 +1868,6 @@
         hash ^= text.charCodeAt(i);
         hash = Math.imul(hash, 16777619);
       }
-
-      const isFinder = (r, c) => (
-        (r < 7 && c < 7) ||
-        (r < 7 && c >= size - 7) ||
-        (r >= size - 7 && c < 7)
-      );
 
       const drawFinder = (topR, leftC) => {
         for (let r = 0; r < 7; r++) {
@@ -2011,7 +1886,8 @@
 
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
-          if (isFinder(r, c)) continue;
+          const inFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+          if (inFinder) continue;
           const mix = ((hash >>> ((r * size + c) % 24)) ^ (r * 31 + c * 17 + text.charCodeAt((r + c) % text.length))) & 1;
           ctx.fillStyle = mix ? '#000000' : '#ffffff';
           ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
@@ -2019,40 +1895,176 @@
       }
     }
 
-    function toggleMyQrPanel() {
+    function waitForIceGatheringComplete(pc) {
+      return new Promise((resolve) => {
+        if (!pc) return resolve();
+        if (pc.iceGatheringState === 'complete') return resolve();
+        const timeout = setTimeout(() => resolve(), 1800);
+        const onStateChange = () => {
+          if (pc.iceGatheringState === 'complete') {
+            clearTimeout(timeout);
+            pc.removeEventListener('icegatheringstatechange', onStateChange);
+            resolve();
+          }
+        };
+        pc.addEventListener('icegatheringstatechange', onStateChange);
+      });
+    }
+
+    function setupDataChannel(ch) {
+      dataChannel = ch;
+      dataChannel.onopen = () => {
+        isP2pConnected = true;
+        roomStatusBoxEl.style.display = 'block';
+        roomStatusTextEl.textContent = t('p2pConnectedMsg');
+        stopQrScanner();
+        onlineModalEl.classList.remove('open');
+        resetBoard(false);
+        syncHud();
+      };
+      dataChannel.onclose = () => {
+        isP2pConnected = false;
+        syncHud();
+      };
+      dataChannel.onmessage = (ev) => {
+        handleIncomingP2pMessage(ev.data);
+      };
+    }
+
+    function createPeerConnection(isInitiator) {
+      closePeerConnectionOnly();
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      peerConn = pc;
+
+      if (isInitiator) {
+        const ch = pc.createDataChannel('cuatro3d-p2p', { ordered: true });
+        setupDataChannel(ch);
+      } else {
+        pc.ondatachannel = (ev) => {
+          setupDataChannel(ev.channel);
+        };
+      }
+
+      return pc;
+    }
+
+    async function handleCreateOffer() {
       saveLobbyName(lobbyPlayerNameInput.value);
-      stopQrScanner();
-      qrScannerPanelEl.style.display = 'none';
-      const nextOpen = myQrPanelEl.style.display === 'none';
-      myQrPanelEl.style.display = nextOpen ? 'block' : 'none';
-      if (nextOpen) {
-        const payload = `CUATRO3D:${localPeerId}:${encodeURIComponent(getLocalPlayerDisplayName())}`;
-        renderVisualCodeCanvas(myQrCanvasEl, payload);
-        myPeerCodeTextEl.textContent = `${getLocalPlayerDisplayName()} • ${localPeerId}`;
+      const pc = createPeerConnection(true);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitForIceGatheringComplete(pc);
+
+      const packet = {
+        kind: 'offer',
+        name: getLocalPlayerDisplayName(),
+        sdp: pc.localDescription.sdp,
+        type: pc.localDescription.type
+      };
+      signalTextBoxEl.value = encodeSignalPacket(packet);
+      roomStatusBoxEl.style.display = 'block';
+      roomStatusTextEl.textContent = t('offerReadyMsg');
+    }
+
+    async function handleMakeAnswer() {
+      saveLobbyName(lobbyPlayerNameInput.value);
+      const pkt = decodeSignalPacket(signalTextBoxEl.value);
+      if (!pkt || pkt.kind !== 'offer' || !pkt.sdp) return;
+
+      activeOpponentName = String(pkt.name || t('p2Online'));
+      const pc = createPeerConnection(false);
+      await pc.setRemoteDescription({ type: pkt.type || 'offer', sdp: pkt.sdp });
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await waitForIceGatheringComplete(pc);
+
+      const ansPacket = {
+        kind: 'answer',
+        name: getLocalPlayerDisplayName(),
+        sdp: pc.localDescription.sdp,
+        type: pc.localDescription.type
+      };
+      signalTextBoxEl.value = encodeSignalPacket(ansPacket);
+      roomStatusBoxEl.style.display = 'block';
+      roomStatusTextEl.textContent = t('answerReadyMsg');
+    }
+
+    async function handleApplyAnswer() {
+      if (!peerConn) return;
+      const pkt = decodeSignalPacket(signalTextBoxEl.value);
+      if (!pkt || pkt.kind !== 'answer' || !pkt.sdp) return;
+
+      activeOpponentName = String(pkt.name || t('p2Online'));
+      await peerConn.setRemoteDescription({ type: pkt.type || 'answer', sdp: pkt.sdp });
+    }
+
+    function sendP2pEvent(eventType, payload = {}) {
+      if (modeSelect.value !== 'online') return;
+      if (!dataChannel || dataChannel.readyState !== 'open') return;
+      try {
+        dataChannel.send(JSON.stringify({
+          type: eventType,
+          senderId: localPeerId,
+          boardSize,
+          ...payload
+        }));
+      } catch (_) {}
+    }
+
+    function handleIncomingP2pMessage(rawText) {
+      if (modeSelect.value !== 'online') return;
+      let data = null;
+      try { data = JSON.parse(rawText); } catch (_) { return; }
+      if (!data || data.senderId === localPeerId) return;
+
+      if (data.type === 'ghost') {
+        const r = Number(data.r);
+        const c = Number(data.c);
+        if (!Number.isInteger(r) || !Number.isInteger(c)) return;
+        if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) return;
+        if (gameOver) return;
+        const level = getStackHeight(r, c);
+        if (level < boardSize) {
+          showGhost(r, c, level, { fromRemote: true });
+        }
+        return;
+      }
+
+      if (data.type === 'move') {
+        const r = Number(data.r);
+        const c = Number(data.c);
+        const expectedTurn = Number(data.expectedTurn);
+        if (!Number.isInteger(r) || !Number.isInteger(c)) return;
+        if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) return;
+        if (gameOver) return;
+        if (expectedTurn && expectedTurn !== currentPlayer) return;
+        const level = getStackHeight(r, c);
+        if (level >= boardSize) return;
+        placePiece(r, c, { fromRemote: true });
+        return;
+      }
+
+      if (data.type === 'reset') {
+        resetBoard(false);
       }
     }
 
-    function parseScannedPeerPayload(rawValue) {
-      const txt = String(rawValue || '').trim();
-      if (!txt) return null;
-      if (txt.startsWith('CUATRO3D:')) {
-        const parts = txt.split(':');
-        const peerId = (parts[1] || '').trim();
-        const name = parts[2] ? decodeURIComponent(parts[2]) : peerId;
-        if (peerId) return { peerId, name };
+    function closePeerConnectionOnly() {
+      if (dataChannel) {
+        try { dataChannel.close(); } catch (_) {}
+        dataChannel = null;
       }
-      const match = txt.match(/peer-[a-zA-Z0-9]+/i);
-      if (match) {
-        return { peerId: match[0], name: match[0] };
+      if (peerConn) {
+        try { peerConn.close(); } catch (_) {}
+        peerConn = null;
       }
-      return { peerId: txt, name: txt };
+      isP2pConnected = false;
     }
 
-    function handleScannedTargetPeer(scanned) {
-      if (!scanned || !scanned.peerId || scanned.peerId === localPeerId) return;
+    function disconnectP2pSession() {
       stopQrScanner();
-      qrScannerPanelEl.style.display = 'none';
-      sendChallengeToPeer(scanned.peerId);
+      closePeerConnectionOnly();
+      activeOpponentName = '';
     }
 
     function stopQrScanner() {
@@ -2099,7 +2111,9 @@
             try {
               const codes = await qrDetectorInstance.detect(qrScannerVideoEl);
               if (codes && codes.length > 0 && codes[0].rawValue) {
-                handleScannedTargetPeer(parseScannedPeerPayload(codes[0].rawValue));
+                signalTextBoxEl.value = String(codes[0].rawValue).trim();
+                stopQrScanner();
+                qrScannerPanelEl.style.display = 'none';
                 return;
               }
             } catch (_) {}
@@ -2111,294 +2125,6 @@
         roomStatusBoxEl.style.display = 'block';
         roomStatusTextEl.textContent = t('cameraUnavailableMsg');
       }
-    }
-
-    function sendSocketBroadcast(topic, payload) {
-      if (!onlineSocket || onlineSocket.readyState !== WebSocket.OPEN) return;
-      try {
-        onlineSocket.send(JSON.stringify({
-          topic,
-          event: 'broadcast',
-          payload
-        }));
-      } catch (_) {}
-    }
-
-    function joinRealtimeTopic(topic) {
-      if (!onlineSocket || onlineSocket.readyState !== WebSocket.OPEN) return;
-      try {
-        onlineSocket.send(JSON.stringify({
-          topic,
-          event: 'phx_join',
-          payload: {
-            config: {
-              broadcast: { ack: false, self: false }
-            }
-          },
-          ref: '1'
-        }));
-      } catch (_) {}
-    }
-
-    function publishLobbyPresence() {
-      if (!onlineSocket || onlineSocket.readyState !== WebSocket.OPEN) return;
-      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
-        kind: 'presence',
-        peerId: localPeerId,
-        name: getLocalPlayerDisplayName(),
-        status: activeMatchChannel ? 'busy' : 'available',
-        matchChannel: activeMatchChannel || null,
-        ts: Date.now()
-      });
-    }
-
-    function renderLobbyPlayersList() {
-      const now = Date.now();
-      for (const [id, info] of onlinePlayersMap.entries()) {
-        if (now - info.lastSeen > 12000) {
-          onlinePlayersMap.delete(id);
-        }
-      }
-
-      const others = Array.from(onlinePlayersMap.values()).filter(p => p.id !== localPeerId);
-      if (!others.length) {
-        lobbyPlayersListEl.innerHTML = `<div class="history-empty">${t('lobbyEmpty')}</div>`;
-        return;
-      }
-
-      lobbyPlayersListEl.innerHTML = others.map(p => {
-        const isBusy = p.status === 'busy';
-        const statusText = isBusy ? t('statusBusy') : t('statusAvailable');
-        const disabledAttr = (isBusy || Boolean(activeMatchChannel)) ? 'disabled' : '';
-        return `
-          <div class="lobby-row">
-            <span><strong>${escapeHtml(p.name)}</strong> • <span style="color:${isBusy ? '#fca5a5' : '#86efac'}">${statusText}</span></span>
-            <button class="lobby-challenge-btn" data-target-id="${p.id}" ${disabledAttr}>${t('challengeBtn')}</button>
-          </div>
-        `;
-      }).join('');
-
-      lobbyPlayersListEl.querySelectorAll('.lobby-challenge-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-target-id');
-          sendChallengeToPeer(targetId);
-        });
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
-    }
-
-    function sendChallengeToPeer(targetPeerId) {
-      const matchChannel = 'realtime:cuatro3d-match-' + [localPeerId, targetPeerId].sort().join('-');
-      activeMatchChannel = matchChannel;
-      localOnlineRole = 1;
-      joinRealtimeTopic(matchChannel);
-      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
-        kind: 'invite',
-        fromId: localPeerId,
-        fromName: getLocalPlayerDisplayName(),
-        toId: targetPeerId,
-        matchChannel
-      });
-      publishLobbyPresence();
-      roomStatusBoxEl.style.display = 'block';
-      roomStatusTextEl.textContent = t('inviteSentMsg');
-    }
-
-    function acceptIncomingInvite() {
-      if (!pendingInvite) return;
-      const inv = pendingInvite;
-      pendingInvite = null;
-      incomingInviteBoxEl.style.display = 'none';
-
-      activeMatchChannel = inv.matchChannel;
-      activeOpponentName = inv.fromName;
-      localOnlineRole = 2;
-      joinRealtimeTopic(activeMatchChannel);
-      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
-        kind: 'invite-response',
-        fromId: localPeerId,
-        fromName: getLocalPlayerDisplayName(),
-        toId: inv.fromId,
-        accepted: true,
-        matchChannel: inv.matchChannel
-      });
-      publishLobbyPresence();
-      stopQrScanner();
-      onlineModalEl.classList.remove('open');
-      resetBoard(false);
-      syncHud();
-    }
-
-    function declineIncomingInvite() {
-      if (!pendingInvite) return;
-      const inv = pendingInvite;
-      pendingInvite = null;
-      incomingInviteBoxEl.style.display = 'none';
-      sendSocketBroadcast('realtime:cuatro3d-family-lobby', {
-        kind: 'invite-response',
-        fromId: localPeerId,
-        fromName: getLocalPlayerDisplayName(),
-        toId: inv.fromId,
-        accepted: false,
-        matchChannel: inv.matchChannel
-      });
-    }
-
-    function sendOnlineEvent(eventType, payload = {}) {
-      if (modeSelect.value !== 'online' || !activeMatchChannel) return;
-      sendSocketBroadcast(activeMatchChannel, {
-        type: eventType,
-        senderId: localPeerId,
-        boardSize,
-        ...payload
-      });
-    }
-
-    function handleIncomingOnlineMessage(rawText) {
-      if (modeSelect.value !== 'online') return;
-      let parsed = null;
-      try { parsed = JSON.parse(rawText); } catch (_) { return; }
-      if (!parsed || parsed.event !== 'broadcast' || !parsed.payload) return;
-
-      const data = parsed.payload;
-
-      if (parsed.topic === 'realtime:cuatro3d-family-lobby') {
-        if (data.kind === 'presence' && data.peerId) {
-          onlinePlayersMap.set(data.peerId, {
-            id: data.peerId,
-            name: String(data.name || data.peerId).slice(0, 24),
-            status: data.status === 'busy' ? 'busy' : 'available',
-            matchChannel: data.matchChannel || null,
-            lastSeen: Date.now()
-          });
-          renderLobbyPlayersList();
-          return;
-        }
-
-        if (data.kind === 'invite' && data.toId === localPeerId) {
-          if (activeMatchChannel) return;
-          pendingInvite = {
-            fromId: data.fromId,
-            fromName: String(data.fromName || t('p2Online')),
-            matchChannel: data.matchChannel
-          };
-          incomingInviteTextEl.textContent = `${t('incomingInvitePrefix')} ${pendingInvite.fromName}`;
-          incomingInviteBoxEl.style.display = 'block';
-          return;
-        }
-
-        if (data.kind === 'invite-response' && data.toId === localPeerId) {
-          if (data.accepted && data.matchChannel === activeMatchChannel) {
-            activeOpponentName = String(data.fromName || t('p2Online'));
-            roomStatusBoxEl.style.display = 'none';
-            stopQrScanner();
-            onlineModalEl.classList.remove('open');
-            resetBoard(false);
-            syncHud();
-          } else if (!data.accepted && data.matchChannel === activeMatchChannel) {
-            activeMatchChannel = null;
-            localOnlineRole = null;
-            publishLobbyPresence();
-            roomStatusBoxEl.style.display = 'block';
-            roomStatusTextEl.textContent = t('inviteDeclinedMsg');
-          }
-          return;
-        }
-        return;
-      }
-
-      if (!activeMatchChannel || parsed.topic !== activeMatchChannel) return;
-      if (data.senderId && data.senderId === localPeerId) return;
-
-      if (data.type === 'ghost') {
-        const r = Number(data.r);
-        const c = Number(data.c);
-        if (!Number.isInteger(r) || !Number.isInteger(c)) return;
-        if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) return;
-        if (gameOver) return;
-        const level = getStackHeight(r, c);
-        if (level < boardSize) {
-          showGhost(r, c, level, { fromRemote: true });
-        }
-        return;
-      }
-
-      if (data.type === 'move') {
-        const r = Number(data.r);
-        const c = Number(data.c);
-        const expectedTurn = Number(data.expectedTurn);
-        if (!Number.isInteger(r) || !Number.isInteger(c)) return;
-        if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) return;
-        if (gameOver) return;
-        if (expectedTurn && expectedTurn !== currentPlayer) return;
-        const level = getStackHeight(r, c);
-        if (level >= boardSize) return;
-        placePiece(r, c, { fromRemote: true });
-        return;
-      }
-
-      if (data.type === 'reset') {
-        resetBoard(false);
-      }
-    }
-
-    function connectToFamilyLobby() {
-      if (!isOnlineConfigured()) {
-        roomStatusBoxEl.style.display = 'block';
-        roomStatusTextEl.textContent = t('onlineConfigMissing');
-        return;
-      }
-
-      saveLobbyName(lobbyPlayerNameInput.value);
-      disconnectOnlineChannel();
-
-      const wsUrl = supabaseCfg.url.replace(/^https:\/\//i, 'wss://') +
-        `/realtime/v1/websocket?apikey=${encodeURIComponent(supabaseCfg.anonKey)}&vsn=1.0.0`;
-
-      const ws = new WebSocket(wsUrl);
-      onlineSocket = ws;
-
-      ws.onopen = () => {
-        joinRealtimeTopic('realtime:cuatro3d-family-lobby');
-        publishLobbyPresence();
-        renderLobbyPlayersList();
-
-        if (lobbyHeartbeatTimer) clearInterval(lobbyHeartbeatTimer);
-        lobbyHeartbeatTimer = setInterval(() => {
-          publishLobbyPresence();
-          renderLobbyPlayersList();
-        }, 3500);
-      };
-
-      ws.onmessage = (ev) => {
-        handleIncomingOnlineMessage(ev.data);
-      };
-
-      ws.onerror = () => {
-        roomStatusBoxEl.style.display = 'block';
-        roomStatusTextEl.textContent = 'Realtime connection error.';
-      };
-    }
-
-    function disconnectOnlineChannel() {
-      stopQrScanner();
-      if (lobbyHeartbeatTimer) {
-        clearInterval(lobbyHeartbeatTimer);
-        lobbyHeartbeatTimer = null;
-      }
-      if (onlineSocket) {
-        try { onlineSocket.close(); } catch (_) {}
-        onlineSocket = null;
-      }
-      activeMatchChannel = null;
-      activeOpponentName = '';
-      localOnlineRole = null;
-      pendingInvite = null;
     }
 
     let sharedAudioCtx = null;
@@ -2517,7 +2243,6 @@
       } catch (_) {}
     }
 
-    /* Turn Chrono & Reflection Score State */
     let turnLimitSec = 10.0;
     const DANGER_THRESHOLD_SEC = 3.0;
     const RING_RADIUS = 9.5;
@@ -2986,13 +2711,10 @@
     }
 
     function openOnlineModal() {
-      sbUrlInput.value = supabaseCfg.url || '';
-      sbKeyInput.value = supabaseCfg.anonKey || '';
       if (!lobbyPlayerNameInput.value) {
         lobbyPlayerNameInput.value = loadSavedLobbyName();
       }
       roomStatusBoxEl.style.display = 'none';
-      incomingInviteBoxEl.style.display = pendingInvite ? 'block' : 'none';
       onlineModalEl.classList.add('open');
       syncHud();
     }
@@ -3127,7 +2849,7 @@
       worldAssembly.add(ghostGroup);
       playTone('preview');
       if (!fromRemote && modeSelect.value === 'online') {
-        sendOnlineEvent('ghost', { r, c, level });
+        sendP2pEvent('ghost', { r, c, level });
       }
       syncHud();
     }
@@ -3241,7 +2963,7 @@
           return { status: t('winPvp2'), title: t('winPvp2'), desc: t('winPvp2Desc'), icon: '🏆', cls: 'win-state' };
         }
         if (mode === 'online') {
-          return { status: t('winOnline2'), title: t('winOnline2'), desc: t('winOnline2Desc'), icon: '🌐', cls: '' };
+          return { status: t('winOnline2'), title: t('winOnline2'), desc: t('winOnline2Desc'), icon: '📡', cls: '' };
         }
         if (mode === 'ai-pc') {
           return { status: t('winP2Pc'), title: t('winP2Pc'), desc: t('winP2PcDesc'), icon: '💻', cls: '' };
@@ -3400,7 +3122,7 @@
       if (nextMode === 'online') {
         openOnlineModal();
       } else {
-        disconnectOnlineChannel();
+        disconnectP2pSession();
         openFormatModal();
       }
       syncHud();
@@ -3446,7 +3168,7 @@
 
       resetBoard(false);
       if (modeSelect.value === 'online') {
-        sendOnlineEvent('reset', {});
+        sendP2pEvent('reset', {});
       }
       scheduleAiIfNeeded();
     }
@@ -3628,7 +3350,7 @@
       playTone('drop', 0.22);
 
       if (!fromRemote && modeSelect.value === 'online') {
-        sendOnlineEvent('move', { r, c, level, expectedTurn: mover });
+        sendP2pEvent('move', { r, c, level, expectedTurn: mover });
       }
 
       const winInfo = checkWin(grid);
@@ -3816,7 +3538,7 @@
       saveStarterPolicy('auto');
       matchFormat = 'free';
       tournamentPhase = 'idle';
-      disconnectOnlineChannel();
+      disconnectP2pSession();
       resetBoard(false);
       openFormatModal();
     }
@@ -4043,39 +3765,35 @@
     pickModePvpBtn.addEventListener('click', () => applySelectedGameMode('pvp'));
     pickModeOnlineBtn.addEventListener('click', () => applySelectedGameMode('online'));
 
-    saveSbCfgBtn.addEventListener('click', () => {
-      supabaseCfg = {
-        url: String(sbUrlInput.value || '').trim(),
-        anonKey: String(sbKeyInput.value || '').trim()
-      };
-      saveSupabaseConfig(supabaseCfg.url, supabaseCfg.anonKey);
-      roomStatusBoxEl.style.display = 'block';
-      roomStatusTextEl.textContent = t('cfgSavedMsg');
+    createOfferBtn.addEventListener('click', handleCreateOffer);
+    makeAnswerBtn.addEventListener('click', handleMakeAnswer);
+    applyAnswerBtn.addEventListener('click', handleApplyAnswer);
+
+    copySignalBtn.addEventListener('click', () => {
+      const txt = String(signalTextBoxEl.value || '').trim();
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
     });
 
-    joinLobbyBtn.addEventListener('click', () => {
-      connectToFamilyLobby();
+    showSignalQrBtn.addEventListener('click', () => {
+      stopQrScanner();
+      qrScannerPanelEl.style.display = 'none';
+      const txt = String(signalTextBoxEl.value || '').trim();
+      if (!txt) return;
+      myQrPanelEl.style.display = 'block';
+      renderVisualCodeCanvas(myQrCanvasEl, txt.slice(0, 180));
     });
 
-    showMyQrBtn.addEventListener('click', toggleMyQrPanel);
     scanPeerQrBtn.addEventListener('click', startQrScanner);
     stopScanQrBtn.addEventListener('click', () => {
       stopQrScanner();
       qrScannerPanelEl.style.display = 'none';
     });
 
-    connectManualPeerBtn.addEventListener('click', () => {
-      const parsed = parseScannedPeerPayload(manualPeerCodeInput.value);
-      if (parsed && parsed.peerId) {
-        handleScannedTargetPeer(parsed);
-      }
-    });
-
-    acceptInviteBtn.addEventListener('click', acceptIncomingInvite);
-    declineInviteBtn.addEventListener('click', declineIncomingInvite);
-
     backFromOnlineBtn.addEventListener('click', () => {
-      disconnectOnlineChannel();
+      disconnectP2pSession();
       closeOnlineModal();
       openModeModal();
     });
@@ -4156,7 +3874,7 @@
       if (modeSelect.value === 'online') {
         openOnlineModal();
       } else {
-        disconnectOnlineChannel();
+        disconnectP2pSession();
         openFormatModal();
       }
     });
@@ -4184,7 +3902,7 @@
     document.getElementById('resetBtn').addEventListener('click', () => {
       resetBoard(false);
       if (modeSelect.value === 'online') {
-        sendOnlineEvent('reset', {});
+        sendP2pEvent('reset', {});
       }
       scheduleAiIfNeeded();
     });
