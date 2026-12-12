@@ -3,16 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- أيقونة التبويب في المتصفح -->
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-
-<!-- أيقونة الآيفون والآيباد عند الإضافة للشاشة الرئيسية -->
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-
-<!-- ربط ملف Manifest الخاص بالتطبيق -->
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#000000" />
-  <title>CUATRO 3D</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <title>CUATRO 3D v1.7</title>
   <style>
     :root {
       --bg: #000000;
@@ -24,6 +19,8 @@
       --muted: #9aa6b8;
       --danger: #d92b2b;
       --gold: #e6b84c;
+      --green: #22c55e;
+      --red: #ef4444;
       --p1-color: #f4f6fa;
       --p2-color: #e53935;
     }
@@ -100,16 +97,21 @@
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
-    .pill-btn:hover, .pill-select:hover {
+    .pill-btn:hover:not(:disabled), .pill-select:hover:not(:disabled) {
       border-color: rgba(255, 255, 255, 0.36);
       background: linear-gradient(180deg, #1f283a 0%, #141b27 100%);
     }
 
-    .pill-btn:active, .pill-select:active {
+    .pill-btn:active:not(:disabled), .pill-select:active:not(:disabled) {
       transform: scale(0.97);
+    }
+
+    .pill-btn:disabled, .pill-select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .pill-select option {
@@ -124,11 +126,29 @@
       text-align: end;
     }
 
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
     .brand-title {
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.4px;
       line-height: 1.1;
+    }
+
+    .version-chip {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(230, 184, 76, 0.14);
+      border: 1px solid rgba(230, 184, 76, 0.4);
+      border-radius: 6px;
+      padding: 1px 5px;
+      direction: ltr;
     }
 
     .brand-sub {
@@ -150,7 +170,7 @@
     /* 3 Score / Status Cards */
     .cards-row {
       display: grid;
-      grid-template-columns: 1fr 1.05fr 1fr;
+      grid-template-columns: 1fr 1.12fr 1fr;
       gap: 7px;
     }
 
@@ -159,7 +179,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px 9px;
-      min-height: 62px;
+      min-height: 64px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -193,19 +213,109 @@
       text-overflow: ellipsis;
     }
 
+    .p-right-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .p-score {
       font-size: 16px;
       font-weight: 800;
       line-height: 1;
     }
 
+    .p-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
     .p-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 4px;
+    }
+
+    .p-reflex-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 6px;
+      padding: 1px 5px;
+      white-space: nowrap;
+    }
+
+    /* Turn Chrono Circle */
+    .chrono-wrap {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chrono-wrap.visible {
+      display: inline-flex;
+    }
+
+    .chrono-wrap.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.78);
+      animation: pulseRed 0.65s infinite alternate;
+    }
+
+    @keyframes pulseRed {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .chrono-svg {
+      width: 20px;
+      height: 20px;
+      transform: rotate(-90deg);
+      flex-shrink: 0;
+    }
+
+    .chrono-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 3;
+    }
+
+    .chrono-ring {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.08s linear, stroke 0.15s ease;
+    }
+
+    .chrono-wrap.danger .chrono-ring {
+      stroke: var(--red);
+    }
+
+    .chrono-sec {
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #86efac;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .chrono-wrap.danger .chrono-sec {
+      color: #fca5a5;
     }
 
     .color-pick-label {
@@ -251,6 +361,10 @@
     .center-draw {
       font-size: 11px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     /* 3D Viewport */
@@ -285,37 +399,39 @@
       text-overflow: ellipsis;
     }
 
-    /* End-of-round modal */
-    #endModal {
+    /* Modals */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
-    #endModal.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .end-card {
+    .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 460px;
+      max-height: 92dvh;
+      overflow-y: auto;
       background: linear-gradient(180deg, #161b24 0%, #0b0e14 100%);
       border: 1.5px solid var(--gold);
       border-radius: 20px;
       padding: 20px 18px;
       text-align: center;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.88);
     }
 
-    .end-icon {
-      width: 48px;
-      height: 48px;
+    .modal-icon {
+      width: 50px;
+      height: 50px;
       margin: 0 auto 10px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.08);
@@ -326,36 +442,363 @@
       font-size: 26px;
     }
 
-    .end-title {
-      font-size: 21px;
+    .intro-header-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 20px;
       font-weight: 800;
       color: #ff5a52;
       margin-bottom: 6px;
       line-height: 1.25;
     }
 
-    .end-title.win-state {
+    .modal-title.intro-title {
+      color: var(--text);
+      margin-bottom: 0;
+    }
+
+    .intro-version-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0b0e14;
+      background: var(--gold);
+      border-radius: 999px;
+      padding: 2px 9px;
+      direction: ltr;
+    }
+
+    .modal-title.win-state {
       color: #5ee69a;
     }
 
-    .end-title.draw-state {
+    .modal-title.draw-state {
       color: #e6b84c;
     }
 
-    .end-desc {
+    .modal-desc {
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 18px;
-      line-height: 1.4;
+      margin-bottom: 14px;
+      line-height: 1.55;
     }
 
-    .end-actions {
+    .players-banner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .vs-chip {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(230, 184, 76, 0.14);
+      border: 1px solid rgba(230, 184, 76, 0.35);
+      border-radius: 8px;
+      padding: 2px 7px;
+    }
+
+    .starter-choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .starter-choice-btn {
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-active);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .starter-choice-btn:hover {
+      background: rgba(230, 184, 76, 0.15);
+      border-color: var(--gold);
+    }
+
+    .tournament-config-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(230, 184, 76, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      text-align: start;
+    }
+
+    .rounds-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .round-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .round-input {
+      width: 100%;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #080b10;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      user-select: text;
+    }
+
+    .room-code-box {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #dcfce7;
+      line-height: 1.5;
+    }
+
+    .room-code-value {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--gold);
+      direction: ltr;
+      user-select: text;
+      display: block;
+      margin: 4px 0;
+    }
+
+    /* Football-style Match Scoreboard */
+    .match-scoreboard {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .match-scoreline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 10px;
+    }
+
+    .match-team {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .match-score-box {
+      background: #06080c;
+      border: 1px solid rgba(230, 184, 76, 0.55);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .reflex-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: start;
+    }
+
+    .reflex-box {
+      background: rgba(12, 15, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .reflex-player {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f3f6fa;
+      margin-bottom: 4px;
+    }
+
+    .reflex-line {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reflex-pts {
+      color: #5ee69a;
+      font-weight: 800;
+    }
+
+    .reflex-bonus {
+      color: #ffd54f;
+      font-weight: 800;
+    }
+
+    /* Compact Match History Box */
+    .history-panel {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+      text-align: start;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .history-clear-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-clear-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 118px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #dce3ee;
+      background: rgba(12, 15, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-empty {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .intro-rules-list {
+      text-align: start;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #dce3ee;
+    }
+
+    .intro-rules-list div {
+      margin-bottom: 6px;
+    }
+
+    .intro-rules-list div:last-child {
+      margin-bottom: 0;
+    }
+
+    .author-box {
+      background: rgba(230, 184, 76, 0.08);
+      border: 1px solid rgba(230, 184, 76, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      color: #f8e7b8;
+      line-height: 1.5;
+    }
+
+    .author-email {
+      display: inline-block;
+      margin-top: 2px;
+      font-weight: 700;
+      color: #ffffff;
+      direction: ltr;
+      user-select: text;
+    }
+
+    .modal-actions {
       display: grid;
       grid-template-columns: 1.35fr 0.85fr;
       gap: 10px;
     }
 
-    .end-btn-primary {
+    .modal-actions.single {
+      grid-template-columns: 1fr;
+    }
+
+    .btn-primary {
       height: 42px;
       border-radius: 12px;
       border: none;
@@ -367,7 +810,7 @@
       cursor: pointer;
     }
 
-    .end-btn-secondary {
+    .btn-secondary {
       height: 42px;
       border-radius: 12px;
       border: 1px solid var(--border-active);
@@ -393,6 +836,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .cam-btn {
@@ -436,7 +880,6 @@
       color: #ffffff;
     }
 
-    /* Tablet & Desktop wide layout */
     @media (min-width: 768px) {
       .hud-top { padding: 12px 18px 6px; gap: 10px; }
       .top-bar { padding: 8px 14px; border-radius: 16px; }
@@ -445,7 +888,7 @@
       .brand-sub { font-size: 12px; }
       .x4-badge { font-size: 12.5px; padding: 4px 8px; }
       .cards-row { gap: 12px; }
-      .player-card, .center-card { min-height: 76px; padding: 11px 14px; border-radius: 16px; }
+      .player-card, .center-card { min-height: 78px; padding: 11px 14px; border-radius: 16px; }
       .p-name { font-size: 14px; }
       .p-score { font-size: 20px; }
       .p-sub, .center-draw { font-size: 12px; }
@@ -458,10 +901,9 @@
       .act-btn { height: 42px; font-size: 14px; border-radius: 12px; }
     }
 
-    /* Landscape compact phone support */
     @media (orientation: landscape) and (max-height: 540px) {
       .hud-top { padding: 5px 8px 2px; gap: 5px; }
-      .player-card, .center-card { min-height: 48px; padding: 5px 8px; }
+      .player-card, .center-card { min-height: 50px; padding: 5px 8px; }
       .p-score { font-size: 14px; }
       .hud-bottom { padding: 2px 8px 6px; gap: 5px; }
       .act-btn { height: 32px; }
@@ -473,29 +915,40 @@
     <div class="hud-top">
       <div class="top-bar">
         <div class="top-left">
-          <button id="soundBtn" class="pill-btn" title="Son">🔊</button>
-          <button id="langBtn" class="pill-btn">AR / FR / EN</button>
-          <select id="sizeSelect" class="pill-select" aria-label="Board Size">
+          <button id="soundBtn" class="pill-btn" title="الصوت">🔊</button>
+          <button id="infoBtn" class="pill-btn" title="حول اللعبة">ℹ️</button>
+          <button id="langBtn" class="pill-btn">AR</button>
+          <select id="sizeSelect" class="pill-select" aria-label="حجم اللوحة">
             <option value="3">3×3×3</option>
             <option value="4" selected>4×4×4</option>
             <option value="6">6×6×6</option>
             <option value="8">8×8×8</option>
           </select>
-          <select id="modeSelect" class="pill-select" aria-label="Mode">
+          <select id="modeSelect" class="pill-select" aria-label="نمط اللعب">
             <option value="ai-phone" data-i18n="modePhone">ضد الهاتف</option>
             <option value="ai-pc" data-i18n="modePc">ضد الحاسوب</option>
             <option value="pvp" data-i18n="modePvp">لاعبان</option>
+            <option value="online" data-i18n="modeOnline">أونلاين</option>
           </select>
-          <select id="diffSelect" class="pill-select" aria-label="Difficulty">
+          <select id="diffSelect" class="pill-select" aria-label="مستوى الصعوبة">
             <option value="easy" data-i18n="diffEasy">سهل</option>
             <option value="medium" data-i18n="diffMed" selected>متوسط</option>
             <option value="hard" data-i18n="diffHard">صعب</option>
+          </select>
+          <select id="chronoSelect" class="pill-select" aria-label="مدة المؤقت">
+            <option value="5">5s</option>
+            <option value="10" selected>10s</option>
+            <option value="15">15s</option>
+            <option value="20">20s</option>
           </select>
         </div>
 
         <div class="brand-box">
           <div>
-            <div class="brand-title">CUATRO 3D</div>
+            <div class="brand-title-row">
+              <span class="version-chip" id="hudVersion">v1.7</span>
+              <span class="brand-title">CUATRO 3D</span>
+            </div>
             <div class="brand-sub" data-i18n="subtitle">أكمل خطاً كاملاً حسب حجم اللوحة</div>
           </div>
           <div class="x4-badge">x4</div>
@@ -506,14 +959,26 @@
         <div id="cardP1" class="player-card active-turn">
           <div class="p-head">
             <div class="p-name-wrap">
-              <label class="color-pick-label p1" title="P1 Color">
+              <label class="color-pick-label p1" title="لون اللاعب 1">
                 <input type="color" id="p1ColorInput" value="#f4f6fa" />
               </label>
               <span id="p1Name" class="p-name">أنت</span>
             </div>
-            <span id="scoreP1" class="p-score">0</span>
+            <div class="p-right-meta">
+              <div id="chronoP1" class="chrono-wrap">
+                <svg class="chrono-svg" viewBox="0 0 24 24">
+                  <circle class="chrono-track" cx="12" cy="12" r="9.5"></circle>
+                  <circle id="chronoRingP1" class="chrono-ring" cx="12" cy="12" r="9.5"></circle>
+                </svg>
+                <span id="chronoSecP1" class="chrono-sec">10.0</span>
+              </div>
+              <span id="scoreP1" class="p-score">0</span>
+            </div>
           </div>
-          <div id="p1Sub" class="p-sub">دورك الآن</div>
+          <div class="p-sub-row">
+            <span id="p1Sub" class="p-sub">دورك الآن</span>
+            <span id="reflexBadgeP1" class="p-reflex-badge">سرعة: 100 • 0.0s</span>
+          </div>
         </div>
 
         <div class="center-card">
@@ -524,14 +989,26 @@
         <div id="cardP2" class="player-card">
           <div class="p-head">
             <div class="p-name-wrap">
-              <label class="color-pick-label p2" title="P2 Color">
+              <label class="color-pick-label p2" title="لون اللاعب 2">
                 <input type="color" id="p2ColorInput" value="#e53935" />
               </label>
               <span id="p2Name" class="p-name">الهاتف</span>
             </div>
-            <span id="scoreP2" class="p-score">0</span>
+            <div class="p-right-meta">
+              <div id="chronoP2" class="chrono-wrap">
+                <svg class="chrono-svg" viewBox="0 0 24 24">
+                  <circle class="chrono-track" cx="12" cy="12" r="9.5"></circle>
+                  <circle id="chronoRingP2" class="chrono-ring" cx="12" cy="12" r="9.5"></circle>
+                </svg>
+                <span id="chronoSecP2" class="chrono-sec">10.0</span>
+              </div>
+              <span id="scoreP2" class="p-score">0</span>
+            </div>
           </div>
-          <div id="p2Sub" class="p-sub">في الانتظار...</div>
+          <div class="p-sub-row">
+            <span id="p2Sub" class="p-sub">في الانتظار...</span>
+            <span id="reflexBadgeP2" class="p-reflex-badge">سرعة: 100 • 0.0s</span>
+          </div>
         </div>
       </div>
     </div>
@@ -542,7 +1019,8 @@
 
     <div class="hud-bottom">
       <div class="cam-row">
-        <button id="panModeBtn" class="cam-btn" title="Move / Pan">↔↕ تحريك</button>
+        <button id="starterBtn" class="cam-btn" data-i18n="chooseStarterBtn">من يبدأ؟</button>
+        <button id="panModeBtn" class="cam-btn" title="تحريك اللوحة">↔↕ تحريك</button>
         <button id="viewIsoBtn" class="cam-btn">3D</button>
         <button id="viewTopBtn" class="cam-btn" data-i18n="viewTop">من الأعلى</button>
         <button id="viewSideBtn" class="cam-btn" data-i18n="viewSide">من الجانب</button>
@@ -555,15 +1033,170 @@
       </div>
     </div>
 
-    <!-- End-of-round Modal -->
-    <div id="endModal" role="dialog" aria-modal="true">
-      <div class="end-card">
-        <div id="endIcon" class="end-icon">🤖</div>
-        <div id="endTitle" class="end-title">فاز الهاتف!</div>
-        <div id="endDesc" class="end-desc">أكمل الهاتف خط فوز كاملاً قبلك.</div>
-        <div class="end-actions">
-          <button id="modalNewRoundBtn" class="end-btn-primary" data-i18n="newRound">جولة جديدة</button>
-          <button id="modalShowBoardBtn" class="end-btn-secondary" data-i18n="showBoard">عرض اللوحة</button>
+    <!-- Start-up Intro Modal -->
+    <div id="introModal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-card">
+        <div class="modal-icon">🎲</div>
+        <div class="intro-header-line">
+          <div id="introTitle" class="modal-title intro-title">CUATRO 3D</div>
+          <span class="intro-version-pill">v1.7</span>
+        </div>
+        <div id="introDesc" class="modal-desc">
+          لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.
+        </div>
+        <div id="introRules" class="intro-rules-list">
+          <div><strong data-i18n="ruleGoalTitle">هدف اللعبة:</strong> <span data-i18n="ruleGoalText">إكمال خط كامل متصل في الفضاء ثلاثي الأبعاد (أفقياً، عمودياً، أو قطرياً) حسب حجم اللوحة المختار.</span></div>
+          <div><strong data-i18n="ruleChronoTitle">مؤقت الدور القابل للتعديل:</strong> <span data-i18n="ruleChronoText">يظهر عند حلول دور اللاعب فقط؛ في آخر 3 ثوانٍ يبدأ بالتنبيه الصوتي ويتحوّل إلى الأحمر، وكل تأخير بعد انتهاء المهلة ينقص من سكور سرعة التفكير.</span></div>
+          <div><strong data-i18n="ruleBonusTitle">مكافأة إتمام الخط والنتائج:</strong> <span data-i18n="ruleBonusText">يحصل اللاعب الذي ينهي خط الفوز على مكافأة إضافية في سكور السرعة، وتُعرض النتائج النهائية وزمن الاستجابة بأسلوب مباريات كرة القدم.</span></div>
+        </div>
+        <div class="author-box">
+          <div><span data-i18n="authorLabel">إعداد وتطوير:</span> <strong>عبد الرحيم زكار</strong></div>
+          <div class="author-email">abderrahimzeggar@outlook.com</div>
+        </div>
+        <div class="modal-actions single">
+          <button id="startGameBtn" class="btn-primary" data-i18n="startGame">ابدأ اللعب</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode Menu Modal (Right after Start) -->
+    <div id="modeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modeModalTitle">
+      <div class="modal-card">
+        <div class="modal-icon">🎮</div>
+        <div id="modeModalTitle" class="modal-title intro-title" data-i18n="modeModalTitle">كيف تريد اللعب؟</div>
+        <div id="modeModalDesc" class="modal-desc" data-i18n="modeModalDesc">
+          اختر اللعب منفرداً ضد الهاتف أو الحاسوب، أو وضع لاعبين، أو اللعب أونلاين مع لاعب آخر.
+        </div>
+        <div class="starter-choices">
+          <button id="pickModePhoneBtn" class="starter-choice-btn">📱 <span data-i18n="modePhone">ضد الهاتف</span></button>
+          <button id="pickModePcBtn" class="starter-choice-btn">💻 <span data-i18n="modePc">ضد الحاسوب</span></button>
+          <button id="pickModePvpBtn" class="starter-choice-btn">👥 <span data-i18n="modePvp">لاعبان</span></button>
+          <button id="pickModeOnlineBtn" class="starter-choice-btn">🌐 <span data-i18n="modeOnline">أونلاين</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Online Room Modal -->
+    <div id="onlineModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="onlineModalTitle">
+      <div class="modal-card">
+        <div class="modal-icon">🌐</div>
+        <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">اللعب أونلاين</div>
+        <div id="onlineModalDesc" class="modal-desc" data-i18n="onlineDesc">
+          أنشئ غرفة جديدة وشارك الكود مع لاعب آخر، أو أدخل كود غرفة موجودة للاتصال الفوري.
+        </div>
+
+        <div class="tournament-config-box">
+          <button id="createRoomBtn" class="btn-primary" style="width:100%;" data-i18n="createRoomBtn">إنشاء غرفة جديدة</button>
+
+          <div style="margin-top:12px;">
+            <label class="round-field">
+              <span data-i18n="joinRoomLabel">أو أدخل كود الغرفة للانضمام:</span>
+              <input id="joinRoomCodeInput" class="round-input" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:2px;" />
+            </label>
+            <button id="joinRoomBtn" class="btn-secondary" style="width:100%;margin-top:8px;" data-i18n="joinRoomBtn">انضمام إلى الغرفة</button>
+          </div>
+
+          <div id="roomStatusBox" class="room-code-box" style="display:none;">
+            <div id="roomStatusText"></div>
+            <span id="createdRoomCodeDisplay" class="room-code-value"></span>
+          </div>
+        </div>
+
+        <div class="modal-actions single">
+          <button id="backFromOnlineBtn" class="btn-secondary" data-i18n="backBtn">رجوع</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Format & Tournament Rounds Modal -->
+    <div id="formatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formatModalTitle">
+      <div class="modal-card">
+        <div class="modal-icon">🏆</div>
+        <div id="formatModalTitle" class="modal-title intro-title" data-i18n="formatTitle">اختر نمط الجولات</div>
+        <div id="formatModalDesc" class="modal-desc" data-i18n="formatDesc">
+          ماتش عادي بحرية كاملة، أو مسابقة متدرجة (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) بقفل الحجم والصعوبة والوقت.
+        </div>
+
+        <div class="tournament-config-box">
+          <div style="font-size:12px;font-weight:800;color:var(--gold);" data-i18n="roundsPerStageTitle">عدد الجولات لكل مرحلة في المسابقة:</div>
+          <div class="rounds-grid">
+            <label class="round-field">
+              <span>3×3×3</span>
+              <input id="roundsStage3Input" class="round-input" type="number" min="1" max="20" value="1" />
+            </label>
+            <label class="round-field">
+              <span>4×4×4</span>
+              <input id="roundsStage4Input" class="round-input" type="number" min="1" max="20" value="1" />
+            </label>
+            <label class="round-field">
+              <span>6×6×6</span>
+              <input id="roundsStage6Input" class="round-input" type="number" min="1" max="20" value="1" />
+            </label>
+            <label class="round-field">
+              <span>8×8×8</span>
+              <input id="roundsStage8Input" class="round-input" type="number" min="1" max="20" value="1" />
+            </label>
+          </div>
+          <button id="startTournamentBtn" class="btn-primary" style="width:100%;" data-i18n="startTournamentBtn">ابدأ المسابقة المتدرجة</button>
+        </div>
+
+        <div class="modal-actions single">
+          <button id="startFreeMatchBtn" class="btn-secondary" data-i18n="startFreeMatchBtn">ماتش عادي (تحكم حر)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Starter Picker Modal (Before First Move in PvP) -->
+    <div id="starterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="starterTitle">
+      <div class="modal-card">
+        <div class="modal-icon">👥</div>
+        <div id="starterTitle" class="modal-title intro-title" data-i18n="starterTitle">من يبدأ اللعبة؟</div>
+        <div id="starterDesc" class="modal-desc" data-i18n="starterDesc">
+          حدد من يبدأ قبل انطلاق اللعب؛ بمجرد بدء اللعب يُقفل اختيار البادئ ولا يحق لأي طرف تغييره.
+        </div>
+        <div class="players-banner">
+          <span id="pvpBannerP1">⚪ أنت</span>
+          <span class="vs-chip">VS</span>
+          <span id="pvpBannerP2">🔴 ضيف</span>
+        </div>
+        <div class="starter-choices">
+          <button id="pickStarterP1Btn" class="starter-choice-btn">⚪ <span data-i18n="starterP1">أنت تبدأ أولاً</span></button>
+          <button id="pickStarterP2Btn" class="starter-choice-btn">🔴 <span data-i18n="starterP2">ضيف يبدأ أولاً</span></button>
+          <button id="pickStarterAutoBtn" class="starter-choice-btn">⚡ <span data-i18n="starterAuto">تلقائي</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End-of-round / Tournament Modal -->
+    <div id="endModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div id="endIcon" class="modal-icon">🤖</div>
+        <div id="endTitle" class="modal-title">فاز الهاتف!</div>
+        <div id="endDesc" class="modal-desc">أكمل الهاتف خط فوز كاملاً قبلك.</div>
+
+        <div class="match-scoreboard">
+          <div class="match-scoreline">
+            <span id="matchP1Label" class="match-team">أنت</span>
+            <span id="matchScorelineBox" class="match-score-box">0 - 0</span>
+            <span id="matchP2Label" class="match-team">الهاتف</span>
+          </div>
+          <div class="reflex-grid">
+            <div id="reflexSummaryP1" class="reflex-box"></div>
+            <div id="reflexSummaryP2" class="reflex-box"></div>
+          </div>
+        </div>
+
+        <div class="history-panel">
+          <div class="history-head">
+            <span data-i18n="historyTitle">سجل الجولات</span>
+            <button id="clearHistoryBtn" class="history-clear-btn" data-i18n="clearHistory">مسح السجل</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="modalNewRoundBtn" class="btn-primary" data-i18n="newRound">جولة جديدة</button>
+          <button id="modalShowBoardBtn" class="btn-secondary" data-i18n="showBoard">عرض اللوحة</button>
         </div>
       </div>
     </div>
@@ -582,129 +1215,388 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+    /* =========================================================================
+       Supabase Realtime Config (Public Anon Key only - never put secret keys here)
+       ========================================================================= */
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+
+    const APP_VERSION = 'v1.7';
+    const LANG_STORAGE_KEY = 'cuatro3d_lang_v1';
+    const STARTER_STORAGE_KEY = 'cuatro3d_starter_v1';
+    const SCORES_STORAGE_KEY = 'cuatro3d_scores_v1';
+    const HISTORY_STORAGE_KEY = 'cuatro3d_history_v1';
+    const TOURNAMENT_STAGES = [3, 4, 6, 8];
+
     const LANGS = ['ar', 'fr', 'en'];
     const I18N = {
       ar: {
         dir: 'rtl',
         langLabel: 'AR',
         subtitle: 'أكمل خطاً كاملاً حسب حجم اللوحة',
+        modeModalTitle: 'كيف تريد اللعب؟',
+        modeModalDesc: 'اختر اللعب منفرداً ضد الهاتف أو الحاسوب، أو وضع لاعبين، أو اللعب أونلاين مع لاعب آخر.',
+        formatTitle: 'اختر نمط الجولات',
+        formatDesc: 'ماتش عادي بحرية كاملة، أو مسابقة متدرجة (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) بقفل الحجم والصعوبة والوقت.',
+        roundsPerStageTitle: 'عدد الجولات لكل مرحلة في المسابقة:',
+        startTournamentBtn: 'ابدأ المسابقة المتدرجة',
+        startFreeMatchBtn: 'ماتش عادي (تحكم حر)',
         modePhone: 'ضد الهاتف',
         modePc: 'ضد الحاسوب',
         modePvp: 'لاعبان',
+        modeOnline: 'أونلاين',
+        onlineTitle: 'اللعب أونلاين',
+        onlineDesc: 'أنشئ غرفة جديدة وشارك الكود مع لاعب آخر، أو أدخل كود غرفة موجودة للاتصال الفوري.',
+        createRoomBtn: 'إنشاء غرفة جديدة',
+        joinRoomLabel: 'أو أدخل كود الغرفة للانضمام:',
+        joinRoomBtn: 'انضمام إلى الغرفة',
+        backBtn: 'رجوع',
+        roomCreatedMsg: 'الغرفة جاهزة! شارك هذا الكود مع الخصم وانتظر دخوله:',
+        roomJoinedMsg: 'تم الاتصال بالغرفة بنجاح! جاري بدء اللعب...',
+        roomWaitingMsg: 'في انتظار انضمام اللاعب الثاني...',
+        onlineConfigMissing: 'يلزم تعمير SUPABASE_URL و SUPABASE_ANON_KEY في الكود لتفعيل الاتصال المباشر عبر الإنترنت.',
+        onlineInvalidCode: 'أدخل كود غرفة صالح (4 إلى 8 أحرف/أرقام).',
         diffEasy: 'سهل',
         diffMed: 'متوسط',
         diffHard: 'صعب',
         p1Default: 'أنت',
         p2Phone: 'الهاتف',
         p2Pc: 'الحاسوب',
-        p2Pvp: 'اللاعب 2',
+        p2Pvp: 'ضيف',
+        p2Online: 'لاعب أونلاين',
         yourTurn: 'دورك الآن',
         waiting: 'في الانتظار...',
         thinking: 'يفكر...',
         chooseCol: 'اختر عموداً',
-        ghostConfirm: 'انقر مجدداً للتأكيد',
+        ghostConfirm: 'انقر مجدداً للتأكيد • طبقة',
         draw: 'تعادل',
         winP1: 'لقد فزت بالجولة!',
-        winP1Desc: 'تمكنت من إكمال خط فوز كامل ثلاثي الأبعاد!',
-        winP2Phone: 'فاز الهاتف!',
+        winP1Desc: 'تمكنت من إكمال خط فوز كامل ثلاثي الأبعاد.',
+        winP2Phone: 'فاز الهاتف.',
         winP2PhoneDesc: 'أكمل الهاتف خط فوز كاملاً قبلك.',
-        winP2Pc: 'فاز الحاسوب!',
+        winP2Pc: 'فاز الحاسوب.',
         winP2PcDesc: 'أكمل الحاسوب خط فوز كاملاً قبلك.',
-        winPvp1: 'فاز اللاعب 1!',
-        winPvp1Desc: 'أكمل اللاعب 1 خط فوز كاملاً.',
-        winPvp2: 'فاز اللاعب 2!',
-        winPvp2Desc: 'أكمل اللاعب 2 خط فوز كاملاً.',
+        winPvp1: 'فزت بالجولة.',
+        winPvp1Desc: 'أكملت خط فوز كاملاً.',
+        winPvp2: 'فاز ضيف.',
+        winPvp2Desc: 'أكمل ضيف خط فوز كاملاً.',
+        winOnline2: 'فاز اللاعب الآخر.',
+        winOnline2Desc: 'أكمل اللاعب الآخر خط فوز كاملاً.',
         drawDesc: 'امتلأت اللوحة دون اكتمال أي خط فوز.',
+        stageDoneTitle: 'اكتملت المرحلة',
+        stageDoneDesc: 'تم إنهاء جولات هذه المرحلة والانتقال تلقائياً إلى المرحلة التالية.',
+        nextStageBtn: 'المرحلة التالية',
+        tournamentWinP1: 'بطل المسابقة: أنت الفائز النهائي!',
+        tournamentWinP2: 'بطل المسابقة: الفوز النهائي للخصم!',
+        tournamentDraw: 'نهاية المسابقة: تعادل عام!',
+        tournamentEndDesc: 'ملخص المسابقة الكاملة من 3×3×3 إلى 8×8×8 مع سكور Réflexe الشامل.',
+        restartTournamentBtn: 'إعادة المسابقة',
         hint: 'اسحب للدوران • استخدم وضع التحريك لتحريك الكل • انقر مرتين لتثبيت المكعب',
         viewTop: 'من الأعلى',
         viewSide: 'من الجانب',
+        chooseStarterBtn: 'من يبدأ؟',
+        starterTitle: 'من يبدأ اللعبة؟',
+        starterDesc: 'حدد من يبدأ قبل انطلاق اللعب؛ بمجرد بدء اللعب يُقفل اختيار البادئ ولا يحق لأي طرف تغييره.',
+        starterP1: 'أنت تبدأ أولاً',
+        starterP2: 'ضيف يبدأ أولاً',
+        starterAuto: 'تلقائي',
         undo: 'تراجع ↩',
         newRound: 'جولة جديدة',
         clearScore: 'تصفير',
-        showBoard: 'عرض اللوحة'
+        showBoard: 'عرض اللوحة',
+        startGame: 'ابدأ اللعب',
+        authorLabel: 'إعداد وتطوير:',
+        introDescText: 'لعبة استراتيجية ثلاثية الأبعاد تعتمد على التخطيط المكاني وسرعة الاستجابة تحت ضغط الوقت.',
+        ruleGoalTitle: 'هدف اللعبة:',
+        ruleGoalText: 'إكمال خط كامل متصل في الفضاء ثلاثي الأبعاد (أفقياً، عمودياً، أو قطرياً) حسب حجم اللوحة المختار.',
+        ruleChronoTitle: 'مؤقت الدور القابل للتعديل:',
+        ruleChronoText: 'يظهر عند حلول دور اللاعب فقط؛ في آخر 3 ثوانٍ يبدأ بالتنبيه الصوتي ويتحوّل إلى الأحمر، وكل تأخير بعد انتهاء المهلة ينقص من سكور سرعة التفكير.',
+        ruleBonusTitle: 'مكافأة إتمام الخط والنتائج:',
+        ruleBonusText: 'يحصل اللاعب الذي ينهي خط الفوز على مكافأة إضافية في سكور السرعة، وتُعرض النتائج النهائية وزمن الاستجابة بأسلوب مباريات كرة القدم.',
+        speedLabel: 'سرعة',
+        bonusLabel: 'مكافأة الخط',
+        avgRespLabel: 'متوسط الاستجابة',
+        totalTimeLabel: 'مجموع الزمن',
+        historyTitle: 'سجل الجولات',
+        clearHistory: 'مسح السجل',
+        historyEmpty: 'لا توجد جولات مسجلة بعد.'
       },
       fr: {
         dir: 'ltr',
         langLabel: 'FR',
         subtitle: 'Alignez une ligne complète selon la taille',
+        modeModalTitle: 'Comment voulez-vous jouer ?',
+        modeModalDesc: 'Choisissez de jouer seul contre le Téléphone ou le PC, en 2 Joueurs, ou en ligne.',
+        formatTitle: 'Choisissez le format',
+        formatDesc: 'Match libre ou tournoi progressif (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) avec verrouillage de la taille, difficulté et chrono.',
+        roundsPerStageTitle: 'Manches par étape du tournoi :',
+        startTournamentBtn: 'Lancer le tournoi',
+        startFreeMatchBtn: 'Match libre',
         modePhone: 'vs Téléphone',
         modePc: 'vs PC',
         modePvp: '2 Joueurs',
+        modeOnline: 'En ligne',
+        onlineTitle: 'Multijoueur en ligne',
+        onlineDesc: 'Créez un salon et partagez le code, ou rejoignez un salon existant.',
+        createRoomBtn: 'Créer un salon',
+        joinRoomLabel: 'Ou entrez un code de salon :',
+        joinRoomBtn: 'Rejoindre le salon',
+        backBtn: 'Retour',
+        roomCreatedMsg: 'Salon prêt ! Partagez ce code et attendez l’adversaire :',
+        roomJoinedMsg: 'Connecté au salon ! Démarrage de la partie...',
+        roomWaitingMsg: 'En attente du deuxième joueur...',
+        onlineConfigMissing: 'Renseignez SUPABASE_URL et SUPABASE_ANON_KEY dans le code pour activer le jeu en ligne.',
+        onlineInvalidCode: 'Entrez un code de salon valide (4 à 8 caractères).',
         diffEasy: 'Facile',
         diffMed: 'Moyen',
         diffHard: 'Difficile',
-        p1Default: 'Joueur 1',
+        p1Default: 'Vous',
         p2Phone: 'Téléphone',
         p2Pc: 'PC',
-        p2Pvp: 'Joueur 2',
+        p2Pvp: 'Invité',
+        p2Online: 'Joueur en ligne',
         yourTurn: 'Votre tour',
         waiting: 'En attente...',
         thinking: 'Réflexion...',
-        chooseCol: 'Choisir une case',
-        ghostConfirm: 'Retoucher pour valider',
+        chooseCol: 'Choisir une colonne',
+        ghostConfirm: 'Touchez encore pour valider • Niveau',
         draw: 'Égalité',
-        winP1: 'Vous avez gagné !',
-        winP1Desc: 'Vous avez complété une ligne complète !',
-        winP2Phone: 'Le Téléphone a gagné !',
+        winP1: 'Vous avez gagné la manche !',
+        winP1Desc: 'Vous avez complété une ligne gagnante complète en 3D.',
+        winP2Phone: 'Le Téléphone a gagné.',
         winP2PhoneDesc: 'Le Téléphone a complété une ligne complète avant vous.',
-        winP2Pc: 'Le PC a gagné !',
+        winP2Pc: 'Le PC a gagné.',
         winP2PcDesc: 'Le PC a complété une ligne complète avant vous.',
-        winPvp1: 'Joueur 1 gagne !',
-        winPvp1Desc: 'Joueur 1 a complété une ligne complète.',
-        winPvp2: 'Joueur 2 gagne !',
-        winPvp2Desc: 'Joueur 2 a complété une ligne complète.',
-        drawDesc: 'Le plateau est plein sans ligne complète.',
-        hint: 'Tournez au doigt ou souris • 2 touches pour poser le cube',
+        winPvp1: 'Vous avez gagné.',
+        winPvp1Desc: 'Vous avez complété une ligne gagnante complète.',
+        winPvp2: 'Invité a gagné.',
+        winPvp2Desc: 'Invité a complété une ligne gagnante complète.',
+        winOnline2: 'L’adversaire a gagné.',
+        winOnline2Desc: 'L’adversaire a complété une ligne gagnante complète.',
+        drawDesc: 'Le plateau est plein sans ligne gagnante complète.',
+        stageDoneTitle: 'Étape terminée',
+        stageDoneDesc: 'Toutes les manches de cette étape sont terminées ; passage automatique à l’étape suivante.',
+        nextStageBtn: 'Étape suivante',
+        tournamentWinP1: 'Vainqueur du tournoi : Vous !',
+        tournamentWinP2: 'Vainqueur du tournoi : Adversaire !',
+        tournamentDraw: 'Fin du tournoi : Égalité globale !',
+        tournamentEndDesc: 'Résumé complet de 3×3×3 à 8×8×8 avec score Réflexe global.',
+        restartTournamentBtn: 'Rejouer le tournoi',
+        hint: 'Glisser pour pivoter • Mode Déplacer pour tout déplacer • Double tap pour poser',
         viewTop: 'Dessus',
         viewSide: 'Côté',
+        chooseStarterBtn: 'Qui commence ?',
+        starterTitle: 'Qui commence la partie ?',
+        starterDesc: 'Définissez qui commence avant le lancement ; une fois la partie lancée, le choix est verrouillé.',
+        starterP1: 'Vous commencez',
+        starterP2: 'Invité commence',
+        starterAuto: 'Auto',
         undo: 'Annuler ↩',
         newRound: 'Nouvelle manche',
-        clearScore: 'Reset',
-        showBoard: 'Voir le plateau'
+        clearScore: 'Réinitialiser',
+        showBoard: 'Voir le plateau',
+        startGame: 'Commencer',
+        authorLabel: 'Conception et développement :',
+        introDescText: 'Jeu de stratégie 3D basé sur la vision spatiale et la rapidité de réflexion sous pression du temps.',
+        ruleGoalTitle: 'Objectif :',
+        ruleGoalText: 'Former une ligne complète alignée dans l’espace 3D (horizontalement, verticalement ou en diagonale) selon la taille choisie.',
+        ruleChronoTitle: 'Chrono de tour ajustable :',
+        ruleChronoText: 'Visible uniquement pendant le tour du joueur actif ; dans les 3 dernières secondes, un bip retentit et l’anneau passe au rouge. Tout dépassement réduit le score de réflexion.',
+        ruleBonusTitle: 'Bonus de ligne et score final :',
+        ruleBonusText: 'Compléter la ligne gagnante octroie un bonus de rapidité, et le résultat final ainsi que le temps de réponse s’affichent comme un tableau de score sportif.',
+        speedLabel: 'Réflexe',
+        bonusLabel: 'Bonus ligne',
+        avgRespLabel: 'Temps moyen',
+        totalTimeLabel: 'Temps total',
+        historyTitle: 'Historique des manches',
+        clearHistory: 'Effacer',
+        historyEmpty: 'Aucune manche enregistrée.'
       },
       en: {
         dir: 'ltr',
         langLabel: 'EN',
-        subtitle: 'Align a full line for the board size',
+        subtitle: 'Complete a full line for the board size',
+        modeModalTitle: 'How do you want to play?',
+        modeModalDesc: 'Choose solo play against Phone or PC, 2 Players mode, or Online multiplayer.',
+        formatTitle: 'Choose Match Format',
+        formatDesc: 'Free match with full freedom, or progressive tournament (3×3×3 ← 4×4×4 ← 6×6×6 ← 8×8×8) locking size, difficulty, and timer.',
+        roundsPerStageTitle: 'Rounds per tournament stage:',
+        startTournamentBtn: 'Start Tournament',
+        startFreeMatchBtn: 'Free Match',
         modePhone: 'vs Phone',
         modePc: 'vs PC',
         modePvp: '2 Players',
+        modeOnline: 'Online',
+        onlineTitle: 'Online Multiplayer',
+        onlineDesc: 'Create a room and share the code, or join an existing room code.',
+        createRoomBtn: 'Create Room',
+        joinRoomLabel: 'Or enter a room code to join:',
+        joinRoomBtn: 'Join Room',
+        backBtn: 'Back',
+        roomCreatedMsg: 'Room ready! Share this code and wait for opponent:',
+        roomJoinedMsg: 'Connected to room! Starting match...',
+        roomWaitingMsg: 'Waiting for second player...',
+        onlineConfigMissing: 'Set SUPABASE_URL and SUPABASE_ANON_KEY in the code to enable online play.',
+        onlineInvalidCode: 'Enter a valid room code (4 to 8 letters/numbers).',
         diffEasy: 'Easy',
         diffMed: 'Medium',
         diffHard: 'Hard',
         p1Default: 'You',
         p2Phone: 'Phone',
         p2Pc: 'PC',
-        p2Pvp: 'Player 2',
+        p2Pvp: 'Guest',
+        p2Online: 'Online Player',
         yourTurn: 'Your turn',
         waiting: 'Waiting...',
         thinking: 'Thinking...',
-        chooseCol: 'Pick a spot',
-        ghostConfirm: 'Tap again to confirm',
+        chooseCol: 'Pick a column',
+        ghostConfirm: 'Tap again to confirm • Level',
         draw: 'Draw',
-        winP1: 'You win!',
-        winP1Desc: 'You completed a full winning line!',
-        winP2Phone: 'Phone wins!',
-        winP2PhoneDesc: 'Phone completed a full line before you.',
-        winP2Pc: 'PC wins!',
-        winP2PcDesc: 'PC completed a full line before you.',
-        winPvp1: 'Player 1 wins!',
-        winPvp1Desc: 'Player 1 completed a full line.',
-        winPvp2: 'Player 2 wins!',
-        winPvp2Desc: 'Player 2 completed a full line.',
+        winP1: 'You won the round!',
+        winP1Desc: 'You completed a full 3D winning line.',
+        winP2Phone: 'Phone won.',
+        winP2PhoneDesc: 'Phone completed a full winning line before you.',
+        winP2Pc: 'PC won.',
+        winP2PcDesc: 'PC completed a full winning line before you.',
+        winPvp1: 'You won the round.',
+        winPvp1Desc: 'You completed a full winning line.',
+        winPvp2: 'Guest won.',
+        winPvp2Desc: 'Guest completed a full winning line.',
+        winOnline2: 'Opponent won.',
+        winOnline2Desc: 'Opponent completed a full winning line.',
         drawDesc: 'The board is full with no winning line.',
-        hint: 'Drag to orbit • Tap twice to place cube',
+        stageDoneTitle: 'Stage Complete',
+        stageDoneDesc: 'All rounds in this stage are finished; advancing automatically to the next stage.',
+        nextStageBtn: 'Next Stage',
+        tournamentWinP1: 'Tournament Champion: You Win!',
+        tournamentWinP2: 'Tournament Champion: Opponent Wins!',
+        tournamentDraw: 'Tournament Over: Overall Draw!',
+        tournamentEndDesc: 'Full tournament summary from 3×3×3 to 8×8×8 with overall Réflexe.',
+        restartTournamentBtn: 'Restart Tournament',
+        hint: 'Drag to rotate • Pan mode moves assembly • Tap twice to place cube',
         viewTop: 'Top',
         viewSide: 'Side',
+        chooseStarterBtn: 'Who starts?',
+        starterTitle: 'Who starts the game?',
+        starterDesc: 'Set who starts before play begins; once started, the starter is locked and cannot be changed.',
+        starterP1: 'You start first',
+        starterP2: 'Guest starts first',
+        starterAuto: 'Auto',
         undo: 'Undo ↩',
         newRound: 'New Round',
-        clearScore: 'Clear',
-        showBoard: 'Show Board'
+        clearScore: 'Reset',
+        showBoard: 'Show Board',
+        startGame: 'Start Game',
+        authorLabel: 'Created & developed by:',
+        introDescText: 'A 3D strategy game combining spatial planning with response speed under time pressure.',
+        ruleGoalTitle: 'Goal:',
+        ruleGoalText: 'Complete a connected full line in 3D space (horizontally, vertically, or diagonally) matching the selected board size.',
+        ruleChronoTitle: 'Adjustable Turn Chrono:',
+        ruleChronoText: 'Appears only on the active player’s turn; during the final 3 seconds it ticks and turns red, and overtime reduces the reflex score.',
+        ruleBonusTitle: 'Line Bonus & Match Score:',
+        ruleBonusText: 'Completing the winning line grants a speed bonus, and final match scores plus response times are shown in a sports scoreboard.',
+        speedLabel: 'Reflex',
+        bonusLabel: 'Line Bonus',
+        avgRespLabel: 'Avg Response',
+        totalTimeLabel: 'Total Time',
+        historyTitle: 'Match History',
+        clearHistory: 'Clear',
+        historyEmpty: 'No rounds recorded yet.'
       }
     };
 
-    let langIdx = 0;
+    function detectSystemLanguageIndex() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && LANGS.includes(saved)) {
+          return LANGS.indexOf(saved);
+        }
+      } catch (_) {}
+
+      const candidates = [];
+      if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+      if (navigator.language) candidates.push(navigator.language);
+
+      for (const raw of candidates) {
+        const code = String(raw || '').toLowerCase().trim();
+        if (code.startsWith('ar')) return LANGS.indexOf('ar');
+        if (code.startsWith('fr')) return LANGS.indexOf('fr');
+        if (code.startsWith('en')) return LANGS.indexOf('en');
+      }
+      return LANGS.indexOf('en');
+    }
+
+    function loadSavedStarterPolicy() {
+      try {
+        const saved = localStorage.getItem(STARTER_STORAGE_KEY);
+        if (saved === '1') return 1;
+        if (saved === '2') return 2;
+      } catch (_) {}
+      return 'auto';
+    }
+
+    function saveStarterPolicy(policy) {
+      try { localStorage.setItem(STARTER_STORAGE_KEY, String(policy)); } catch (_) {}
+    }
+
+    function loadSavedScores() {
+      try {
+        const raw = localStorage.getItem(SCORES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            p1: Number(parsed.p1) || 0,
+            p2: Number(parsed.p2) || 0,
+            draw: Number(parsed.draw) || 0
+          };
+        }
+      } catch (_) {}
+      return { p1: 0, p2: 0, draw: 0 };
+    }
+
+    function saveScores(nextScores) {
+      try { localStorage.setItem(SCORES_STORAGE_KEY, JSON.stringify(nextScores)); } catch (_) {}
+    }
+
+    function loadSavedHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.slice(0, 15);
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveMatchHistory(list) {
+      try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 15))); } catch (_) {}
+    }
+
+    let langIdx = detectSystemLanguageIndex();
     let soundEnabled = true;
+    let gameStarted = false;
+
+    let starterPolicy = loadSavedStarterPolicy();
+    let lockedStarter = null;
+    let roundIndex = 0;
+
+    let matchFormat = 'free';
+    let tournamentConfig = { 3: 1, 4: 1, 6: 1, 8: 1 };
+    let tournamentStageIdx = 0;
+    let tournamentStageRoundPlayed = 0;
+    let tournamentPhase = 'idle';
+    let tournamentSeriesStats = {
+      1: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
+      2: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
+      draws: 0
+    };
+
+    /* Online Realtime State */
+    let onlineSocket = null;
+    let onlineRoomCode = null;
+    let onlineRole = null; // 'host' | 'guest'
+    let onlinePeerConnected = false;
 
     let boardSize = 4;
     let CELL_PITCH = 1.32;
@@ -718,22 +1610,15 @@
 
     function applyBoardMetrics(size) {
       boardSize = size;
+      sizeSelect.value = String(size);
       if (size === 3) {
-        CELL_PITCH = 1.44;
-        CUBE_SIZE = 1.16;
-        CUBE_HEIGHT = 1.10;
+        CELL_PITCH = 1.44; CUBE_SIZE = 1.16; CUBE_HEIGHT = 1.10;
       } else if (size === 4) {
-        CELL_PITCH = 1.32;
-        CUBE_SIZE = 1.06;
-        CUBE_HEIGHT = 1.02;
+        CELL_PITCH = 1.32; CUBE_SIZE = 1.06; CUBE_HEIGHT = 1.02;
       } else if (size === 6) {
-        CELL_PITCH = 1.08;
-        CUBE_SIZE = 0.86;
-        CUBE_HEIGHT = 0.82;
+        CELL_PITCH = 1.08; CUBE_SIZE = 0.86; CUBE_HEIGHT = 0.82;
       } else {
-        CELL_PITCH = 0.92;
-        CUBE_SIZE = 0.73;
-        CUBE_HEIGHT = 0.68;
+        CELL_PITCH = 0.92; CUBE_SIZE = 0.73; CUBE_HEIGHT = 0.68;
       }
       const badgeEl = document.querySelector('.x4-badge');
       if (badgeEl) badgeEl.textContent = `x${size}`;
@@ -741,16 +1626,23 @@
 
     const wrap = document.getElementById('viewport-wrap');
     const soundBtn = document.getElementById('soundBtn');
+    const infoBtn = document.getElementById('infoBtn');
     const langBtn = document.getElementById('langBtn');
     const sizeSelect = document.getElementById('sizeSelect');
     const modeSelect = document.getElementById('modeSelect');
     const diffSelect = document.getElementById('diffSelect');
+    const chronoSelect = document.getElementById('chronoSelect');
+    const starterBtn = document.getElementById('starterBtn');
     const p1ColorInput = document.getElementById('p1ColorInput');
     const p2ColorInput = document.getElementById('p2ColorInput');
     const p1NameEl = document.getElementById('p1Name');
     const p2NameEl = document.getElementById('p2Name');
+    const pvpBannerP1El = document.getElementById('pvpBannerP1');
+    const pvpBannerP2El = document.getElementById('pvpBannerP2');
     const p1SubEl = document.getElementById('p1Sub');
     const p2SubEl = document.getElementById('p2Sub');
+    const reflexBadgeP1El = document.getElementById('reflexBadgeP1');
+    const reflexBadgeP2El = document.getElementById('reflexBadgeP2');
     const cardP1El = document.getElementById('cardP1');
     const cardP2El = document.getElementById('cardP2');
     const centerStatusEl = document.getElementById('centerStatus');
@@ -759,15 +1651,238 @@
     const scoreP2El = document.getElementById('scoreP2');
     const boardHintEl = document.getElementById('boardHint');
 
+    const chronoP1El = document.getElementById('chronoP1');
+    const chronoP2El = document.getElementById('chronoP2');
+    const chronoRingP1El = document.getElementById('chronoRingP1');
+    const chronoRingP2El = document.getElementById('chronoRingP2');
+    const chronoSecP1El = document.getElementById('chronoSecP1');
+    const chronoSecP2El = document.getElementById('chronoSecP2');
+
+    const introModalEl = document.getElementById('introModal');
+    const introDescEl = document.getElementById('introDesc');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const modeModalEl = document.getElementById('modeModal');
+    const pickModePhoneBtn = document.getElementById('pickModePhoneBtn');
+    const pickModePcBtn = document.getElementById('pickModePcBtn');
+    const pickModePvpBtn = document.getElementById('pickModePvpBtn');
+    const pickModeOnlineBtn = document.getElementById('pickModeOnlineBtn');
+
+    const onlineModalEl = document.getElementById('onlineModal');
+    const createRoomBtn = document.getElementById('createRoomBtn');
+    const joinRoomCodeInput = document.getElementById('joinRoomCodeInput');
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
+    const backFromOnlineBtn = document.getElementById('backFromOnlineBtn');
+    const roomStatusBoxEl = document.getElementById('roomStatusBox');
+    const roomStatusTextEl = document.getElementById('roomStatusText');
+    const createdRoomCodeDisplayEl = document.getElementById('createdRoomCodeDisplay');
+
+    const formatModalEl = document.getElementById('formatModal');
+    const roundsStage3Input = document.getElementById('roundsStage3Input');
+    const roundsStage4Input = document.getElementById('roundsStage4Input');
+    const roundsStage6Input = document.getElementById('roundsStage6Input');
+    const roundsStage8Input = document.getElementById('roundsStage8Input');
+    const startTournamentBtn = document.getElementById('startTournamentBtn');
+    const startFreeMatchBtn = document.getElementById('startFreeMatchBtn');
+    const starterModalEl = document.getElementById('starterModal');
+    const pickStarterP1Btn = document.getElementById('pickStarterP1Btn');
+    const pickStarterP2Btn = document.getElementById('pickStarterP2Btn');
+    const pickStarterAutoBtn = document.getElementById('pickStarterAutoBtn');
     const endModalEl = document.getElementById('endModal');
     const endIconEl = document.getElementById('endIcon');
     const endTitleEl = document.getElementById('endTitle');
     const endDescEl = document.getElementById('endDesc');
+    const matchP1LabelEl = document.getElementById('matchP1Label');
+    const matchP2LabelEl = document.getElementById('matchP2Label');
+    const matchScorelineBoxEl = document.getElementById('matchScorelineBox');
+    const reflexSummaryP1El = document.getElementById('reflexSummaryP1');
+    const reflexSummaryP2El = document.getElementById('reflexSummaryP2');
+    const historyListEl = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
     const modalNewRoundBtn = document.getElementById('modalNewRoundBtn');
     const modalShowBoardBtn = document.getElementById('modalShowBoardBtn');
 
     function t(key) {
       return I18N[LANGS[langIdx]][key];
+    }
+
+    function isAnyModalOpen() {
+      return (
+        introModalEl.classList.contains('open') ||
+        modeModalEl.classList.contains('open') ||
+        onlineModalEl.classList.contains('open') ||
+        formatModalEl.classList.contains('open') ||
+        starterModalEl.classList.contains('open') ||
+        endModalEl.classList.contains('open')
+      );
+    }
+
+    /* Online helpers & security validation */
+    function isOnlineConfigured() {
+      return Boolean(
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_URL.startsWith('https://') &&
+        SUPABASE_ANON_KEY.length > 20
+      );
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function sanitizeRoomCode(raw) {
+      return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    }
+
+    function disconnectOnlineChannel() {
+      if (onlineSocket) {
+        try { onlineSocket.close(); } catch (_) {}
+        onlineSocket = null;
+      }
+      onlineRoomCode = null;
+      onlineRole = null;
+      onlinePeerConnected = false;
+    }
+
+    function sendOnlineEvent(eventType, payload = {}) {
+      if (modeSelect.value !== 'online' || !onlineSocket || onlineSocket.readyState !== WebSocket.OPEN || !onlineRoomCode) {
+        return;
+      }
+      const msg = {
+        topic: `realtime:cuatro3d-${onlineRoomCode}`,
+        event: 'broadcast',
+        payload: {
+          type: eventType,
+          senderRole: onlineRole,
+          boardSize,
+          ...payload
+        }
+      };
+      try {
+        onlineSocket.send(JSON.stringify(msg));
+      } catch (_) {}
+    }
+
+    function handleIncomingOnlineMessage(rawText) {
+      if (modeSelect.value !== 'online') return;
+      let parsed = null;
+      try { parsed = JSON.parse(rawText); } catch (_) { return; }
+      if (!parsed || parsed.event !== 'broadcast' || !parsed.payload) return;
+
+      const data = parsed.payload;
+      if (data.senderRole && data.senderRole === onlineRole) return;
+
+      if (data.type === 'peer-join') {
+        onlinePeerConnected = true;
+        if (onlineRole === 'host') {
+          sendOnlineEvent('peer-ack', { boardSize });
+          onlineModalEl.classList.remove('open');
+          resetBoard(false);
+          syncHud();
+        }
+        return;
+      }
+
+      if (data.type === 'peer-ack') {
+        onlinePeerConnected = true;
+        onlineModalEl.classList.remove('open');
+        resetBoard(false);
+        syncHud();
+        return;
+      }
+
+      if (data.type === 'ghost') {
+        const r = Number(data.r);
+        const c = Number(data.c);
+        if (!Number.isInteger(r) || !Number.isInteger(c)) return;
+        if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) return;
+        if (gameOver) return;
+        const level = getStackHeight(r, c);
+        if (level < boardSize) {
+          showGhost(r, c, level);
+        }
+        return;
+      }
+
+      if (data.type === 'move') {
+        const r = Number(data.r);
+        const c = Number(data.c);
+        const expectedTurn = Number(data.expectedTurn);
+        if (!Number.isInteger(r) || !Number.isInteger(c)) return;
+        if (r < 0 || r >= boardSize || c < 0 || c >= boardSize) return;
+        if (gameOver) return;
+        if (expectedTurn && expectedTurn !== currentPlayer) return;
+        const level = getStackHeight(r, c);
+        if (level >= boardSize) return;
+        placePiece(r, c, { fromRemote: true });
+        return;
+      }
+
+      if (data.type === 'reset') {
+        resetBoard(false);
+      }
+    }
+
+    function connectToSupabaseRoom(code, role) {
+      if (!isOnlineConfigured()) {
+        roomStatusBoxEl.style.display = 'block';
+        roomStatusTextEl.textContent = t('onlineConfigMissing');
+        createdRoomCodeDisplayEl.textContent = '';
+        return;
+      }
+
+      disconnectOnlineChannel();
+      onlineRoomCode = code;
+      onlineRole = role;
+
+      const wsUrl = SUPABASE_URL.replace(/^https:\/\//i, 'wss://') +
+        `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+
+      const ws = new WebSocket(wsUrl);
+      onlineSocket = ws;
+
+      ws.onopen = () => {
+        const joinFrame = {
+          topic: `realtime:cuatro3d-${code}`,
+          event: 'phx_join',
+          payload: {
+            config: {
+              broadcast: { ack: false, self: false }
+            }
+          },
+          ref: '1'
+        };
+        ws.send(JSON.stringify(joinFrame));
+
+        roomStatusBoxEl.style.display = 'block';
+        createdRoomCodeDisplayEl.textContent = code;
+        if (role === 'host') {
+          roomStatusTextEl.textContent = `${t('roomCreatedMsg')} (${t('roomWaitingMsg')})`;
+        } else {
+          roomStatusTextEl.textContent = t('roomJoinedMsg');
+          sendOnlineEvent('peer-join', { boardSize });
+          onlinePeerConnected = true;
+          setTimeout(() => {
+            onlineModalEl.classList.remove('open');
+            resetBoard(false);
+            syncHud();
+          }, 300);
+        }
+      };
+
+      ws.onmessage = (ev) => {
+        handleIncomingOnlineMessage(ev.data);
+      };
+
+      ws.onerror = () => {
+        roomStatusBoxEl.style.display = 'block';
+        roomStatusTextEl.textContent = 'Realtime connection error.';
+      };
     }
 
     let sharedAudioCtx = null;
@@ -795,23 +1910,35 @@
           ? kindOrFreq
           : (kindOrFreq >= 700 ? 'win' : (kindOrFreq < 460 ? 'preview' : 'drop'));
 
+        if (kind === 'tick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1040, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.055);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.065);
+          return;
+        }
+
         if (kind === 'preview') {
           const osc = ctx.createOscillator();
           const filter = ctx.createBiquadFilter();
           const gain = ctx.createGain();
-
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(680, now);
           osc.frequency.exponentialRampToValueAtTime(310, now + 0.13);
-
           filter.type = 'lowpass';
           filter.frequency.setValueAtTime(1800, now);
           filter.frequency.exponentialRampToValueAtTime(520, now + 0.13);
-
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.linearRampToValueAtTime(0.065, now + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-
           osc.connect(filter);
           filter.connect(gain);
           gain.connect(ctx.destination);
@@ -829,11 +1956,9 @@
             osc.type = 'sine';
             osc.frequency.setValueAtTime(freq, t0);
             osc.frequency.exponentialRampToValueAtTime(freq * 0.96, t0 + 0.28);
-
             gain.gain.setValueAtTime(0.001, t0);
             gain.gain.linearRampToValueAtTime(0.06, t0 + 0.02);
             gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.30);
-
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(t0);
@@ -874,6 +1999,149 @@
         carrier.stop(now + len + 0.02);
         subDrop.stop(now + len + 0.02);
       } catch (_) {}
+    }
+
+    /* Turn Chrono & Reflection Score State */
+    let turnLimitSec = 10.0;
+    const DANGER_THRESHOLD_SEC = 3.0;
+    const RING_RADIUS = 9.5;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+    [chronoRingP1El, chronoRingP2El].forEach(ring => {
+      ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+      ring.style.strokeDashoffset = '0';
+    });
+
+    let turnElapsedSec = 0;
+    let lastTickSecond = null;
+    let lastChronoFrameTs = performance.now();
+    let aiTimeoutId = null;
+
+    function createEmptyStats() {
+      return {
+        moveCount: 0,
+        totalResponseSec: 0,
+        overtimeSec: 0,
+        winBonusPts: 0,
+        reflexScore: 100
+      };
+    }
+
+    let reflectionStats = {
+      1: createEmptyStats(),
+      2: createEmptyStats()
+    };
+
+    function computeReflexScore(stats) {
+      if (stats.moveCount === 0) return 100 + (stats.winBonusPts || 0);
+      const avgSec = stats.totalResponseSec / stats.moveCount;
+      const speedPoints = Math.max(0, 100 - Math.max(0, avgSec - 2.0) * 6.5 - stats.overtimeSec * 14);
+      return Math.round(speedPoints + (stats.winBonusPts || 0));
+    }
+
+    function computeAggregateReflexScore(agg) {
+      if (!agg || agg.moveCount === 0) return 100 + (agg?.winBonusPts || 0);
+      const avgSec = agg.totalResponseSec / agg.moveCount;
+      const speedPoints = Math.max(0, 100 - Math.max(0, avgSec - 2.0) * 6.5 - agg.overtimeSec * 14);
+      return Math.round(speedPoints + (agg.winBonusPts || 0));
+    }
+
+    function applyLineCompletionBonus(winnerPlayer) {
+      const st = reflectionStats[winnerPlayer];
+      if (!st) return;
+      const avgSec = st.moveCount > 0 ? st.totalResponseSec / st.moveCount : 5.0;
+      const paceBonus = Math.max(0, Math.round((turnLimitSec - Math.min(turnLimitSec, avgSec)) * 1.5));
+      st.winBonusPts = 25 + Math.min(15, paceBonus);
+      st.reflexScore = computeReflexScore(st);
+
+      if (matchFormat === 'tournament') {
+        tournamentSeriesStats[winnerPlayer].winBonusPts += st.winBonusPts;
+      }
+    }
+
+    function resetTurnChrono() {
+      turnElapsedSec = 0;
+      lastTickSecond = null;
+      lastChronoFrameTs = performance.now();
+      updateChronoVisuals();
+    }
+
+    function updateChronoVisuals() {
+      const showChrono = gameStarted && !gameOver && !isAnyModalOpen();
+      const activeIsP1 = showChrono && currentPlayer === 1;
+      const activeIsP2 = showChrono && currentPlayer === 2;
+
+      chronoP1El.classList.toggle('visible', activeIsP1);
+      chronoP2El.classList.toggle('visible', activeIsP2);
+
+      const remaining = turnLimitSec - turnElapsedSec;
+      const isDanger = remaining <= DANGER_THRESHOLD_SEC;
+
+      const wrapEl = activeIsP1 ? chronoP1El : (activeIsP2 ? chronoP2El : null);
+      const ringEl = activeIsP1 ? chronoRingP1El : (activeIsP2 ? chronoRingP2El : null);
+      const secEl = activeIsP1 ? chronoSecP1El : (activeIsP2 ? chronoSecP2El : null);
+
+      if (wrapEl && ringEl && secEl) {
+        wrapEl.classList.toggle('danger', isDanger);
+        const clampedRem = Math.max(0, remaining);
+        const ratio = turnLimitSec > 0 ? clampedRem / turnLimitSec : 0;
+        const dashOffset = RING_CIRCUMFERENCE * (1 - ratio);
+        ringEl.style.strokeDashoffset = String(dashOffset);
+
+        if (remaining >= 0) {
+          secEl.textContent = remaining.toFixed(1);
+        } else {
+          const over = Math.abs(remaining);
+          secEl.textContent = `-${over.toFixed(1)}`;
+          ringEl.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+        }
+      }
+
+      const spLabel = t('speedLabel');
+      reflexBadgeP1El.textContent = `${spLabel}: ${reflectionStats[1].reflexScore} • ${getAvgResponseText(1)}`;
+      reflexBadgeP2El.textContent = `${spLabel}: ${reflectionStats[2].reflexScore} • ${getAvgResponseText(2)}`;
+    }
+
+    function getAvgResponseText(player) {
+      const st = reflectionStats[player];
+      if (!st || st.moveCount === 0) return '0.0s';
+      return `${(st.totalResponseSec / st.moveCount).toFixed(1)}s`;
+    }
+
+    function tickTurnChrono(nowTs) {
+      const dt = Math.min(0.25, Math.max(0, (nowTs - lastChronoFrameTs) / 1000));
+      lastChronoFrameTs = nowTs;
+
+      const chronoPaused = isAnyModalOpen();
+
+      if (gameStarted && !gameOver && !chronoPaused) {
+        const prevElapsed = turnElapsedSec;
+        turnElapsedSec += dt;
+
+        const currRem = turnLimitSec - turnElapsedSec;
+
+        if (currRem <= DANGER_THRESHOLD_SEC) {
+          const secondBucket = Math.ceil(currRem);
+          if (secondBucket !== lastTickSecond && currRem >= -15) {
+            lastTickSecond = secondBucket;
+            playTone('tick');
+          }
+        }
+
+        if (turnElapsedSec > turnLimitSec) {
+          const overDelta = Math.max(0, turnElapsedSec - Math.max(turnLimitSec, prevElapsed));
+          if (overDelta > 0) {
+            const st = reflectionStats[currentPlayer];
+            st.overtimeSec += overDelta;
+            st.reflexScore = computeReflexScore(st);
+            if (matchFormat === 'tournament') {
+              tournamentSeriesStats[currentPlayer].overtimeSec += overDelta;
+            }
+          }
+        }
+      }
+
+      updateChronoVisuals();
     }
 
     const scene = new THREE.Scene();
@@ -1067,7 +2335,6 @@
       for (let r = 0; r < boardSize; r++) {
         for (let c = 0; c < boardSize; c++) {
           const pos = cellToWorld(r, c, 0);
-
           const socketPins = buildCrossTopAssembly(trimMat, false);
           socketPins.position.set(pos.x, BASE_TOP_Y, pos.z);
           boardGroup.add(socketPins);
@@ -1089,7 +2356,7 @@
         ? new THREE.MeshStandardMaterial({
             color: colorNum,
             transparent: true,
-            opacity: 0.42,
+            opacity: 0.44,
             roughness: 0.25,
             metalness: 0.1,
             depthWrite: false
@@ -1168,9 +2435,78 @@
     const MAX_UNDOS_PER_PLAYER = 2;
     let history = [];
     let undoRemaining = { 1: MAX_UNDOS_PER_PLAYER, 2: MAX_UNDOS_PER_PLAYER };
-    let scores = { p1: 0, p2: 0, draw: 0 };
+    let scores = loadSavedScores();
+    let matchHistory = loadSavedHistory();
     let pieceMeshes = [];
     let activeCameraMode = 'iso';
+
+    function isTournamentLocked() {
+      return matchFormat === 'tournament' && (tournamentPhase === 'playing' || tournamentPhase === 'stage-done');
+    }
+
+    function canChangeStarterNow() {
+      return modeSelect.value === 'pvp' && lockedStarter === null && history.length === 0;
+    }
+
+    function resolveStarterPlayer() {
+      if (modeSelect.value !== 'pvp') {
+        lockedStarter = 1;
+        return 1;
+      }
+      if (lockedStarter === 1 || lockedStarter === 2) return lockedStarter;
+      if (starterPolicy === 1 || starterPolicy === 2) return starterPolicy;
+      return currentPlayer === 2 ? 2 : 1;
+    }
+
+    function openModeModal() {
+      modeModalEl.classList.add('open');
+      syncHud();
+    }
+
+    function closeModeModal() {
+      modeModalEl.classList.remove('open');
+      lastChronoFrameTs = performance.now();
+      syncHud();
+    }
+
+    function openOnlineModal() {
+      roomStatusBoxEl.style.display = 'none';
+      onlineModalEl.classList.add('open');
+      syncHud();
+    }
+
+    function closeOnlineModal() {
+      onlineModalEl.classList.remove('open');
+      lastChronoFrameTs = performance.now();
+      syncHud();
+    }
+
+    function openFormatModal() {
+      roundsStage3Input.value = String(tournamentConfig[3]);
+      roundsStage4Input.value = String(tournamentConfig[4]);
+      roundsStage6Input.value = String(tournamentConfig[6]);
+      roundsStage8Input.value = String(tournamentConfig[8]);
+      formatModalEl.classList.add('open');
+      syncHud();
+    }
+
+    function closeFormatModal() {
+      formatModalEl.classList.remove('open');
+      lastChronoFrameTs = performance.now();
+      syncHud();
+    }
+
+    function openStarterModal() {
+      if (!canChangeStarterNow()) return;
+      starterModalEl.classList.add('open');
+      syncHud();
+    }
+
+    function closeStarterModal() {
+      starterModalEl.classList.remove('open');
+      lastChronoFrameTs = performance.now();
+      syncHud();
+    }
 
     function createEmptyGrid() {
       return Array.from({ length: boardSize }, () =>
@@ -1259,19 +2595,115 @@
       applyWinningCubeColors();
     }
 
-    function showGhost(r, c, level) {
+    function showGhost(r, c, level, { fromRemote = false } = {}) {
       clearGhost();
-      if (gameOver || level >= boardSize) return;
+      if (!gameStarted || gameOver || level >= boardSize) return;
       pendingTarget = { r, c, level };
       ghostGroup = createPieceMesh(currentPlayer, true);
       ghostGroup.position.copy(cellToWorld(r, c, level));
       worldAssembly.add(ghostGroup);
       playTone('preview');
+      if (!fromRemote && modeSelect.value === 'online') {
+        sendOnlineEvent('ghost', { r, c, level });
+      }
+      syncHud();
+    }
+
+    function switchBoardSizeInternal(nextSize) {
+      applyBoardMetrics(nextSize);
+      WIN_LINES = generateWinLines(boardSize);
+      buildBoard();
+      applyCameraPreset(activeCameraMode, false);
+    }
+
+    function startTournamentSeries() {
+      const clampRounds = (v) => Math.max(1, Math.min(20, parseInt(v, 10) || 1));
+      tournamentConfig = {
+        3: clampRounds(roundsStage3Input.value),
+        4: clampRounds(roundsStage4Input.value),
+        6: clampRounds(roundsStage6Input.value),
+        8: clampRounds(roundsStage8Input.value)
+      };
+      matchFormat = 'tournament';
+      tournamentStageIdx = 0;
+      tournamentStageRoundPlayed = 0;
+      tournamentPhase = 'playing';
+      tournamentSeriesStats = {
+        1: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
+        2: { moveCount: 0, totalResponseSec: 0, overtimeSec: 0, winBonusPts: 0, wins: 0 },
+        draws: 0
+      };
+      lockedStarter = null;
+      closeFormatModal();
+      switchBoardSizeInternal(TOURNAMENT_STAGES[0]);
+      resetBoard(false);
+      if (modeSelect.value === 'pvp') {
+        openStarterModal();
+      } else {
+        scheduleAiIfNeeded();
+      }
+      syncHud();
+    }
+
+    function startFreeMatchSeries() {
+      matchFormat = 'free';
+      tournamentPhase = 'idle';
+      lockedStarter = null;
+      closeFormatModal();
+      resetBoard(false);
+      if (modeSelect.value === 'pvp') {
+        openStarterModal();
+      } else {
+        scheduleAiIfNeeded();
+      }
       syncHud();
     }
 
     function getOutcomeTexts() {
       const mode = modeSelect.value;
+      const p1Label = t('p1Default');
+      const p2Label = mode === 'ai-phone' ? t('p2Phone')
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? t('p2Online') : t('p2Pvp')));
+
+      if (matchFormat === 'tournament' && tournamentPhase === 'finished') {
+        if (tournamentSeriesStats[1].wins > tournamentSeriesStats[2].wins) {
+          return {
+            status: `${p1Label} (${tournamentSeriesStats[1].wins}-${tournamentSeriesStats[2].wins})`,
+            title: t('tournamentWinP1'),
+            desc: t('tournamentEndDesc'),
+            icon: '🏆',
+            cls: 'win-state'
+          };
+        }
+        if (tournamentSeriesStats[2].wins > tournamentSeriesStats[1].wins) {
+          return {
+            status: `${p2Label} (${tournamentSeriesStats[2].wins}-${tournamentSeriesStats[1].wins})`,
+            title: t('tournamentWinP2'),
+            desc: t('tournamentEndDesc'),
+            icon: '🏆',
+            cls: ''
+          };
+        }
+        return {
+          status: `${t('draw')} (${tournamentSeriesStats[1].wins}-${tournamentSeriesStats[2].wins})`,
+          title: t('tournamentDraw'),
+          desc: t('tournamentEndDesc'),
+          icon: '🤝',
+          cls: 'draw-state'
+        };
+      }
+
+      if (matchFormat === 'tournament' && tournamentPhase === 'stage-done') {
+        const nextStageSize = TOURNAMENT_STAGES[tournamentStageIdx + 1];
+        return {
+          status: `${boardSize}×${boardSize}×${boardSize} → ${nextStageSize}×${nextStageSize}×${nextStageSize}`,
+          title: `${t('stageDoneTitle')} (${boardSize}×${boardSize}×${boardSize})`,
+          desc: `${t('stageDoneDesc')} (${nextStageSize}×${nextStageSize}×${nextStageSize})`,
+          icon: '⚡',
+          cls: 'win-state'
+        };
+      }
+
       if (outcomeState === 'win-p1') {
         return {
           status: t('winP1'),
@@ -1283,30 +2715,15 @@
       }
       if (outcomeState === 'win-p2') {
         if (mode === 'pvp') {
-          return {
-            status: t('winPvp2'),
-            title: t('winPvp2'),
-            desc: t('winPvp2Desc'),
-            icon: '🏆',
-            cls: 'win-state'
-          };
+          return { status: t('winPvp2'), title: t('winPvp2'), desc: t('winPvp2Desc'), icon: '🏆', cls: 'win-state' };
+        }
+        if (mode === 'online') {
+          return { status: t('winOnline2'), title: t('winOnline2'), desc: t('winOnline2Desc'), icon: '🌐', cls: '' };
         }
         if (mode === 'ai-pc') {
-          return {
-            status: t('winP2Pc'),
-            title: t('winP2Pc'),
-            desc: t('winP2PcDesc'),
-            icon: '💻',
-            cls: ''
-          };
+          return { status: t('winP2Pc'), title: t('winP2Pc'), desc: t('winP2PcDesc'), icon: '💻', cls: '' };
         }
-        return {
-          status: t('winP2Phone'),
-          title: t('winP2Phone'),
-          desc: t('winP2PhoneDesc'),
-          icon: '🤖',
-          cls: ''
-        };
+        return { status: t('winP2Phone'), title: t('winP2Phone'), desc: t('winP2PhoneDesc'), icon: '🤖', cls: '' };
       }
       return {
         status: t('draw'),
@@ -1317,24 +2734,209 @@
       };
     }
 
+    function recordRoundHistory(outcome, winnerPlayer = null) {
+      const mode = modeSelect.value;
+      const p1Label = t('p1Default');
+      const p2Label = mode === 'ai-phone' ? t('p2Phone')
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? t('p2Online') : t('p2Pvp')));
+      let resultLabel = t('draw');
+      if (outcome === 'win-p1') resultLabel = p1Label;
+      else if (outcome === 'win-p2') resultLabel = p2Label;
+
+      const topScore = winnerPlayer
+        ? reflectionStats[winnerPlayer].reflexScore
+        : Math.max(reflectionStats[1].reflexScore, reflectionStats[2].reflexScore);
+
+      matchHistory.unshift({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        resultLabel,
+        isDraw: outcome === 'draw',
+        size: `${boardSize}×${boardSize}×${boardSize}`,
+        reflex: topScore,
+        scoreLine: `${scores.p1}-${scores.p2}`
+      });
+      matchHistory = matchHistory.slice(0, 15);
+      saveMatchHistory(matchHistory);
+    }
+
+    function renderMatchHistory() {
+      if (!historyListEl) return;
+      if (!matchHistory.length) {
+        historyListEl.innerHTML = `<div class="history-empty">${t('historyEmpty')}</div>`;
+        return;
+      }
+      historyListEl.innerHTML = matchHistory.slice(0, 6).map(item => {
+        const badge = item.isDraw ? `🤝 ${item.resultLabel}` : `🏆 ${item.resultLabel}`;
+        return `
+          <div class="history-item">
+            <span>${badge}</span>
+            <span>${item.size} • ${item.scoreLine} • ${t('speedLabel')} ${item.reflex}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMatchScoreboard() {
+      const mode = modeSelect.value;
+      const p1Label = t('p1Default');
+      const p2Label = mode === 'ai-phone' ? t('p2Phone')
+        : (mode === 'ai-pc' ? t('p2Pc') : (mode === 'online' ? t('p2Online') : t('p2Pvp')));
+
+      matchP1LabelEl.textContent = p1Label;
+      matchP2LabelEl.textContent = p2Label;
+
+      const showTournamentOverall = matchFormat === 'tournament' && tournamentPhase === 'finished';
+      if (showTournamentOverall) {
+        matchScorelineBoxEl.textContent = `${tournamentSeriesStats[1].wins} - ${tournamentSeriesStats[2].wins}`;
+        const a1 = tournamentSeriesStats[1];
+        const a2 = tournamentSeriesStats[2];
+        const r1 = computeAggregateReflexScore(a1);
+        const r2 = computeAggregateReflexScore(a2);
+        const avg1 = a1.moveCount > 0 ? (a1.totalResponseSec / a1.moveCount).toFixed(2) : '0.00';
+        const avg2 = a2.moveCount > 0 ? (a2.totalResponseSec / a2.moveCount).toFixed(2) : '0.00';
+
+        reflexSummaryP1El.innerHTML = `
+          <div class="reflex-player">${p1Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${r1}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${a1.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg1}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${a1.totalResponseSec.toFixed(1)}s</div>
+        `;
+
+        reflexSummaryP2El.innerHTML = `
+          <div class="reflex-player">${p2Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${r2}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${a2.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg2}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${a2.totalResponseSec.toFixed(1)}s</div>
+        `;
+      } else {
+        matchScorelineBoxEl.textContent = `${scores.p1} - ${scores.p2}`;
+        const s1 = reflectionStats[1];
+        const s2 = reflectionStats[2];
+        const avg1 = s1.moveCount > 0 ? (s1.totalResponseSec / s1.moveCount).toFixed(2) : '0.00';
+        const avg2 = s2.moveCount > 0 ? (s2.totalResponseSec / s2.moveCount).toFixed(2) : '0.00';
+
+        reflexSummaryP1El.innerHTML = `
+          <div class="reflex-player">${p1Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${s1.reflexScore}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${s1.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg1}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${s1.totalResponseSec.toFixed(1)}s</div>
+        `;
+
+        reflexSummaryP2El.innerHTML = `
+          <div class="reflex-player">${p2Label}</div>
+          <div class="reflex-line">${t('speedLabel')}: <span class="reflex-pts">${s2.reflexScore}</span></div>
+          <div class="reflex-line">${t('bonusLabel')}: <span class="reflex-bonus">+${s2.winBonusPts || 0}</span></div>
+          <div class="reflex-line">${t('avgRespLabel')}: ${avg2}s</div>
+          <div class="reflex-line">${t('totalTimeLabel')}: ${s2.totalResponseSec.toFixed(1)}s</div>
+        `;
+      }
+
+      if (matchFormat === 'tournament' && tournamentPhase === 'stage-done') {
+        modalNewRoundBtn.textContent = t('nextStageBtn');
+      } else if (matchFormat === 'tournament' && tournamentPhase === 'finished') {
+        modalNewRoundBtn.textContent = t('restartTournamentBtn');
+      } else {
+        modalNewRoundBtn.textContent = t('newRound');
+      }
+
+      renderMatchHistory();
+    }
+
     function openEndModal() {
       const info = getOutcomeTexts();
       endIconEl.textContent = info.icon;
       endTitleEl.textContent = info.title;
-      endTitleEl.className = `end-title ${info.cls}`.trim();
+      endTitleEl.className = `modal-title ${info.cls}`.trim();
       endDescEl.textContent = info.desc;
+      renderMatchScoreboard();
       endModalEl.classList.add('open');
     }
 
     function closeEndModal() {
       endModalEl.classList.remove('open');
+      lastChronoFrameTs = performance.now();
+    }
+
+    function openIntroModal() {
+      introModalEl.classList.add('open');
+    }
+
+    function closeIntroModal() {
+      introModalEl.classList.remove('open');
+      gameStarted = true;
+      lastChronoFrameTs = performance.now();
+      openModeModal();
+    }
+
+    function applySelectedGameMode(nextMode) {
+      modeSelect.value = nextMode;
+      closeModeModal();
+      if (nextMode === 'online') {
+        openOnlineModal();
+      } else {
+        disconnectOnlineChannel();
+        openFormatModal();
+      }
+      syncHud();
+    }
+
+    function handleRoundCompletedInTournament(winnerPlayer) {
+      if (matchFormat !== 'tournament') return;
+      if (winnerPlayer === 1 || winnerPlayer === 2) {
+        tournamentSeriesStats[winnerPlayer].wins += 1;
+      } else {
+        tournamentSeriesStats.draws += 1;
+      }
+
+      tournamentStageRoundPlayed += 1;
+      const stageSize = TOURNAMENT_STAGES[tournamentStageIdx];
+      const targetRounds = tournamentConfig[stageSize] || 1;
+
+      if (tournamentStageRoundPlayed >= targetRounds) {
+        if (tournamentStageIdx < TOURNAMENT_STAGES.length - 1) {
+          tournamentPhase = 'stage-done';
+        } else {
+          tournamentPhase = 'finished';
+        }
+      }
+    }
+
+    function handlePrimaryEndAction() {
+      if (matchFormat === 'tournament' && tournamentPhase === 'stage-done') {
+        tournamentStageIdx += 1;
+        tournamentStageRoundPlayed = 0;
+        tournamentPhase = 'playing';
+        switchBoardSizeInternal(TOURNAMENT_STAGES[tournamentStageIdx]);
+        resetBoard(false);
+        scheduleAiIfNeeded();
+        syncHud();
+        return;
+      }
+
+      if (matchFormat === 'tournament' && tournamentPhase === 'finished') {
+        startTournamentSeries();
+        return;
+      }
+
+      resetBoard(false);
+      if (modeSelect.value === 'online') {
+        sendOnlineEvent('reset', {});
+      }
+      scheduleAiIfNeeded();
     }
 
     function syncHud() {
       const code = LANGS[langIdx];
       document.documentElement.lang = code;
       document.documentElement.dir = I18N[code].dir;
+      document.title = `CUATRO 3D ${APP_VERSION}`;
       langBtn.textContent = I18N[code].langLabel;
+
+      document.getElementById('hudVersion').textContent = APP_VERSION;
+      introDescEl.textContent = t('introDescText');
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -1343,18 +2945,41 @@
 
       boardHintEl.textContent = t('hint');
 
+      const lockedByTournament = isTournamentLocked();
+      sizeSelect.disabled = lockedByTournament;
+      diffSelect.disabled = lockedByTournament;
+      chronoSelect.disabled = lockedByTournament;
+
       const mode = modeSelect.value;
+      starterBtn.style.display = mode === 'pvp' ? 'inline-flex' : 'none';
+      const starterAllowed = canChangeStarterNow();
+      starterBtn.disabled = !starterAllowed;
+      starterBtn.style.opacity = starterAllowed ? '1' : '0.48';
+      starterBtn.style.cursor = starterAllowed ? 'pointer' : 'not-allowed';
+
       p1NameEl.textContent = t('p1Default');
       if (mode === 'ai-phone') p2NameEl.textContent = t('p2Phone');
       else if (mode === 'ai-pc') p2NameEl.textContent = t('p2Pc');
+      else if (mode === 'online') p2NameEl.textContent = onlineRoomCode ? `${t('p2Online')} (${onlineRoomCode})` : t('p2Online');
       else p2NameEl.textContent = t('p2Pvp');
+
+      if (pvpBannerP1El) pvpBannerP1El.textContent = `⚪ ${t('p1Default')}`;
+      if (pvpBannerP2El) pvpBannerP2El.textContent = `🔴 ${t('p2Pvp')}`;
 
       scoreP1El.textContent = String(scores.p1);
       scoreP2El.textContent = String(scores.p2);
-      centerDrawEl.textContent = `${t('draw')}: ${scores.draw}`;
 
-      cardP1El.classList.toggle('active-turn', !gameOver && currentPlayer === 1);
-      cardP2El.classList.toggle('active-turn', !gameOver && currentPlayer === 2);
+      if (matchFormat === 'tournament') {
+        const stageSize = TOURNAMENT_STAGES[tournamentStageIdx] || boardSize;
+        const targetR = tournamentConfig[stageSize] || 1;
+        const displayRound = Math.min(tournamentStageRoundPlayed + (gameOver ? 0 : 1), targetR);
+        centerDrawEl.textContent = `${stageSize}×${stageSize}×${stageSize} • ${displayRound}/${targetR} • ${t('draw')}: ${scores.draw}`;
+      } else {
+        centerDrawEl.textContent = `${t('draw')}: ${scores.draw}`;
+      }
+
+      cardP1El.classList.toggle('active-turn', gameStarted && !gameOver && currentPlayer === 1);
+      cardP2El.classList.toggle('active-turn', gameStarted && !gameOver && currentPlayer === 2);
 
       if (gameOver && outcomeState) {
         const info = getOutcomeTexts();
@@ -1362,11 +2987,11 @@
         p1SubEl.textContent = '';
         p2SubEl.textContent = '';
         if (endModalEl.classList.contains('open')) {
-          openEndModal();
+          renderMatchScoreboard();
         }
       } else {
         if (pendingTarget) {
-          centerStatusEl.textContent = t('ghostConfirm');
+          centerStatusEl.textContent = `${t('ghostConfirm')} ${pendingTarget.level + 1}/${boardSize}`;
         } else {
           centerStatusEl.textContent = t('chooseCol');
         }
@@ -1376,16 +3001,19 @@
           p2SubEl.textContent = t('waiting');
         } else {
           p1SubEl.textContent = t('waiting');
-          p2SubEl.textContent = mode === 'pvp' ? t('yourTurn') : t('thinking');
+          p2SubEl.textContent = (mode === 'pvp' || mode === 'online') ? t('yourTurn') : t('thinking');
         }
       }
 
+      updateChronoVisuals();
+
       const undoBtnEl = document.getElementById('undoBtn');
       if (undoBtnEl) {
+        const isLocalTurn = mode === 'pvp' || (mode !== 'online' && currentPlayer === 1);
         const targetPlayerForUndo = mode === 'pvp' ? currentPlayer : 1;
         const left = Math.max(0, undoRemaining[targetPlayerForUndo] ?? 0);
         undoBtnEl.textContent = `${t('undo')} (${left})`;
-        const canUndoNow = history.length > 0 && left > 0 && !(mode !== 'pvp' && currentPlayer === 2 && !gameOver);
+        const canUndoNow = gameStarted && mode !== 'online' && history.length > 0 && left > 0 && isLocalTurn && !gameOver;
         undoBtnEl.disabled = !canUndoNow;
         undoBtnEl.style.opacity = canUndoNow ? '1' : '0.48';
         undoBtnEl.style.cursor = canUndoNow ? 'pointer' : 'not-allowed';
@@ -1412,26 +3040,81 @@
       return true;
     }
 
-    function placePiece(r, c) {
-      if (gameOver) return false;
+    function scheduleAiIfNeeded() {
+      if (aiTimeoutId) {
+        clearTimeout(aiTimeoutId);
+        aiTimeoutId = null;
+      }
+      if (isAnyModalOpen()) return;
+      if (gameStarted && !gameOver && currentPlayer === 2 && modeSelect.value !== 'pvp' && modeSelect.value !== 'online') {
+        const delay = diffSelect.value === 'easy' ? 450 : (diffSelect.value === 'medium' ? 650 : 850);
+        aiTimeoutId = setTimeout(runAiMove, delay);
+      }
+    }
+
+    function placePiece(r, c, { fromRemote = false } = {}) {
+      if (!gameStarted || gameOver) return false;
       const level = getStackHeight(r, c);
       if (level >= boardSize) return false;
 
-      clearGhost();
-      grid[r][c][level] = currentPlayer;
-      history.push({ r, c, level, player: currentPlayer });
+      if (aiTimeoutId) {
+        clearTimeout(aiTimeoutId);
+        aiTimeoutId = null;
+      }
 
-      const mesh = createPieceMesh(currentPlayer, false);
+      clearGhost();
+
+      if (lockedStarter === null) {
+        lockedStarter = currentPlayer;
+      }
+
+      const elapsedForMove = Math.max(0.1, turnElapsedSec);
+      const mover = currentPlayer;
+      const st = reflectionStats[mover];
+      const prevMoveCount = st.moveCount;
+      const prevTotalSec = st.totalResponseSec;
+      const prevOvertimeSec = st.overtimeSec;
+      const prevWinBonusPts = st.winBonusPts;
+
+      st.moveCount += 1;
+      st.totalResponseSec += elapsedForMove;
+      st.reflexScore = computeReflexScore(st);
+
+      if (matchFormat === 'tournament') {
+        tournamentSeriesStats[mover].moveCount += 1;
+        tournamentSeriesStats[mover].totalResponseSec += elapsedForMove;
+      }
+
+      grid[r][c][level] = mover;
+      history.push({
+        r,
+        c,
+        level,
+        player: mover,
+        elapsedForMove,
+        prevMoveCount,
+        prevTotalSec,
+        prevOvertimeSec,
+        prevWinBonusPts
+      });
+
+      const mesh = createPieceMesh(mover, false);
       mesh.position.copy(cellToWorld(r, c, level));
       piecesGroup.add(mesh);
-      pieceMeshes.push({ mesh, r, c, level, player: currentPlayer });
-      playTone(currentPlayer === 1 ? 'drop' : 'drop', 0.22);
+      pieceMeshes.push({ mesh, r, c, level, player: mover });
+      playTone('drop', 0.22);
+
+      if (!fromRemote && modeSelect.value === 'online') {
+        sendOnlineEvent('move', { r, c, level, expectedTurn: mover });
+      }
 
       const winInfo = checkWin(grid);
       if (winInfo) {
         gameOver = true;
+        roundIndex += 1;
         winningLineCoords = winInfo.line;
         showWinHighlight(winningLineCoords, winInfo.winner);
+        applyLineCompletionBonus(winInfo.winner);
         if (winInfo.winner === 1) {
           scores.p1++;
           outcomeState = 'win-p1';
@@ -1439,6 +3122,9 @@
           scores.p2++;
           outcomeState = 'win-p2';
         }
+        saveScores(scores);
+        recordRoundHistory(outcomeState, winInfo.winner);
+        handleRoundCompletedInTournament(winInfo.winner);
         playTone('win');
         syncHud();
         openEndModal();
@@ -1447,19 +3133,21 @@
 
       if (isBoardFull(grid)) {
         gameOver = true;
+        roundIndex += 1;
         scores.draw++;
         outcomeState = 'draw';
+        saveScores(scores);
+        recordRoundHistory('draw', null);
+        handleRoundCompletedInTournament(null);
         syncHud();
         openEndModal();
         return true;
       }
 
       currentPlayer = currentPlayer === 1 ? 2 : 1;
+      resetTurnChrono();
       syncHud();
-
-      if (!gameOver && currentPlayer === 2 && modeSelect.value !== 'pvp') {
-        setTimeout(runAiMove, 260);
-      }
+      scheduleAiIfNeeded();
       return true;
     }
 
@@ -1498,7 +3186,8 @@
     }
 
     function runAiMove() {
-      if (gameOver || currentPlayer !== 2 || modeSelect.value === 'pvp') return;
+      if (!gameStarted || gameOver || currentPlayer !== 2 || modeSelect.value === 'pvp' || modeSelect.value === 'online') return;
+      if (isAnyModalOpen()) return;
       const moves = getAvailableMoves(grid);
       if (moves.length === 0) return;
 
@@ -1564,31 +3253,53 @@
       placePiece(bestMove.r, bestMove.c);
     }
 
-    function resetBoard() {
+    function resetBoard(promptStarterInPvp = false) {
+      if (aiTimeoutId) {
+        clearTimeout(aiTimeoutId);
+        aiTimeoutId = null;
+      }
       closeEndModal();
       clearGhost();
       clearWinHighlight();
       winningLineCoords = null;
       grid = createEmptyGrid();
-      currentPlayer = 1;
+      currentPlayer = resolveStarterPlayer();
       gameOver = false;
       outcomeState = null;
       history = [];
       undoRemaining = { 1: MAX_UNDOS_PER_PLAYER, 2: MAX_UNDOS_PER_PLAYER };
+      reflectionStats = {
+        1: createEmptyStats(),
+        2: createEmptyStats()
+      };
       for (const item of pieceMeshes) {
         piecesGroup.remove(item.mesh);
       }
       pieceMeshes = [];
+      resetTurnChrono();
       syncHud();
+
+      if (promptStarterInPvp && gameStarted && canChangeStarterNow()) {
+        openStarterModal();
+      }
     }
 
     function clearScore() {
       scores = { p1: 0, p2: 0, draw: 0 };
-      resetBoard();
+      saveScores(scores);
+      lockedStarter = null;
+      roundIndex = 0;
+      starterPolicy = 'auto';
+      saveStarterPolicy('auto');
+      matchFormat = 'free';
+      tournamentPhase = 'idle';
+      disconnectOnlineChannel();
+      resetBoard(false);
+      openFormatModal();
     }
 
     function undoMove() {
-      if (history.length === 0) return;
+      if (!gameStarted || history.length === 0 || modeSelect.value === 'online') return;
       const isPvp = modeSelect.value === 'pvp';
       const isAiTurnNow = !isPvp && currentPlayer === 2 && !gameOver;
       if (isAiTurnNow) return;
@@ -1613,6 +3324,14 @@
           piecesGroup.remove(pieceMeshes[idx].mesh);
           pieceMeshes.splice(idx, 1);
         }
+        const st = reflectionStats[last.player];
+        if (st && typeof last.prevMoveCount === 'number') {
+          st.moveCount = last.prevMoveCount;
+          st.totalResponseSec = last.prevTotalSec;
+          st.overtimeSec = last.prevOvertimeSec;
+          st.winBonusPts = last.prevWinBonusPts || 0;
+          st.reflexScore = computeReflexScore(st);
+        }
         currentPlayer = last.player;
         undoneAny = true;
       }
@@ -1623,6 +3342,7 @@
 
       gameOver = false;
       outcomeState = null;
+      resetTurnChrono();
       syncHud();
     }
 
@@ -1711,8 +3431,9 @@
       if (movedDist > 9) return;
       if (panAssemblyMode) return;
 
-      if (gameOver) return;
-      if (currentPlayer === 2 && modeSelect.value !== 'pvp') return;
+      if (!gameStarted || gameOver) return;
+      if (isAnyModalOpen()) return;
+      if (currentPlayer === 2 && modeSelect.value !== 'pvp' && modeSelect.value !== 'online') return;
 
       const cell = pickCellAtClientPos(downClient.x, downClient.y);
       if (!cell) return;
@@ -1791,49 +3512,159 @@
       soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
+    infoBtn.addEventListener('click', openIntroModal);
+    startGameBtn.addEventListener('click', closeIntroModal);
+
+    pickModePhoneBtn.addEventListener('click', () => applySelectedGameMode('ai-phone'));
+    pickModePcBtn.addEventListener('click', () => applySelectedGameMode('ai-pc'));
+    pickModePvpBtn.addEventListener('click', () => applySelectedGameMode('pvp'));
+    pickModeOnlineBtn.addEventListener('click', () => applySelectedGameMode('online'));
+
+    createRoomBtn.addEventListener('click', () => {
+      const code = generateRoomCode();
+      connectToSupabaseRoom(code, 'host');
+    });
+
+    joinRoomBtn.addEventListener('click', () => {
+      const cleanCode = sanitizeRoomCode(joinRoomCodeInput.value);
+      if (cleanCode.length < 4) {
+        roomStatusBoxEl.style.display = 'block';
+        roomStatusTextEl.textContent = t('onlineInvalidCode');
+        createdRoomCodeDisplayEl.textContent = '';
+        return;
+      }
+      connectToSupabaseRoom(cleanCode, 'guest');
+    });
+
+    backFromOnlineBtn.addEventListener('click', () => {
+      disconnectOnlineChannel();
+      closeOnlineModal();
+      openModeModal();
+    });
+
+    startTournamentBtn.addEventListener('click', startTournamentSeries);
+    startFreeMatchBtn.addEventListener('click', startFreeMatchSeries);
+
+    starterBtn.addEventListener('click', () => {
+      if (canChangeStarterNow()) {
+        openStarterModal();
+      }
+    });
+
+    pickStarterP1Btn.addEventListener('click', () => {
+      if (!canChangeStarterNow()) return;
+      starterPolicy = 1;
+      saveStarterPolicy(1);
+      currentPlayer = 1;
+      closeStarterModal();
+      resetTurnChrono();
+      syncHud();
+      scheduleAiIfNeeded();
+    });
+
+    pickStarterP2Btn.addEventListener('click', () => {
+      if (!canChangeStarterNow()) return;
+      starterPolicy = 2;
+      saveStarterPolicy(2);
+      currentPlayer = 2;
+      closeStarterModal();
+      resetTurnChrono();
+      syncHud();
+      scheduleAiIfNeeded();
+    });
+
+    pickStarterAutoBtn.addEventListener('click', () => {
+      if (!canChangeStarterNow()) return;
+      starterPolicy = 'auto';
+      saveStarterPolicy('auto');
+      currentPlayer = Math.random() < 0.5 ? 1 : 2;
+      closeStarterModal();
+      resetTurnChrono();
+      syncHud();
+      scheduleAiIfNeeded();
+    });
+
     langBtn.addEventListener('click', () => {
       langIdx = (langIdx + 1) % LANGS.length;
+      try { localStorage.setItem(LANG_STORAGE_KEY, LANGS[langIdx]); } catch (_) {}
       syncHud();
     });
 
-    sizeSelect.addEventListener('change', () => {
-      const nextSize = parseInt(sizeSelect.value, 10) || 4;
-      applyBoardMetrics(nextSize);
-      WIN_LINES = generateWinLines(boardSize);
-      buildBoard();
-      resetBoard();
-      applyCameraPreset(activeCameraMode, false);
+    chronoSelect.addEventListener('change', () => {
+      if (isTournamentLocked()) {
+        chronoSelect.value = String(turnLimitSec);
+        return;
+      }
+      const nextSec = parseFloat(chronoSelect.value);
+      turnLimitSec = Number.isFinite(nextSec) && nextSec > 0 ? nextSec : 10.0;
+      lastTickSecond = null;
+      updateChronoVisuals();
     });
 
-    modeSelect.addEventListener('change', resetBoard);
+    sizeSelect.addEventListener('change', () => {
+      if (isTournamentLocked()) {
+        sizeSelect.value = String(boardSize);
+        return;
+      }
+      const nextSize = parseInt(sizeSelect.value, 10) || 4;
+      switchBoardSizeInternal(nextSize);
+      resetBoard(false);
+      scheduleAiIfNeeded();
+    });
+
+    modeSelect.addEventListener('change', () => {
+      lockedStarter = null;
+      resetBoard(false);
+      if (modeSelect.value === 'online') {
+        openOnlineModal();
+      } else {
+        disconnectOnlineChannel();
+        openFormatModal();
+      }
+    });
+
     diffSelect.addEventListener('change', () => {
-      if (!gameOver && currentPlayer === 2 && modeSelect.value !== 'pvp') {
-        runAiMove();
+      if (isTournamentLocked()) return;
+      if (!gameOver && currentPlayer === 2 && modeSelect.value !== 'pvp' && modeSelect.value !== 'online') {
+        scheduleAiIfNeeded();
       }
     });
 
     p1ColorInput.addEventListener('input', refreshPieceColors);
     p2ColorInput.addEventListener('input', refreshPieceColors);
 
+    clearHistoryBtn.addEventListener('click', () => {
+      matchHistory = [];
+      saveMatchHistory(matchHistory);
+      renderMatchHistory();
+    });
+
     document.getElementById('viewIsoBtn').addEventListener('click', () => applyCameraPreset('iso', false));
     document.getElementById('viewTopBtn').addEventListener('click', () => applyCameraPreset('top', false));
     document.getElementById('viewSideBtn').addEventListener('click', () => applyCameraPreset('side', false));
     document.getElementById('undoBtn').addEventListener('click', undoMove);
-    document.getElementById('resetBtn').addEventListener('click', resetBoard);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      resetBoard(false);
+      if (modeSelect.value === 'online') {
+        sendOnlineEvent('reset', {});
+      }
+      scheduleAiIfNeeded();
+    });
     document.getElementById('clearScoreBtn').addEventListener('click', clearScore);
-    modalNewRoundBtn.addEventListener('click', resetBoard);
+    modalNewRoundBtn.addEventListener('click', handlePrimaryEndAction);
     modalShowBoardBtn.addEventListener('click', closeEndModal);
 
     syncHud();
     handleResize();
     applyCameraPreset('iso', false);
 
-    function animate() {
+    function animate(nowTs = performance.now()) {
       requestAnimationFrame(animate);
+      tickTurnChrono(nowTs);
       controls.update();
       renderer.render(scene, camera);
     }
-    animate();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
