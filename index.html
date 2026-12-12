@@ -582,7 +582,7 @@
       background: #080b10;
       color: var(--text);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 12px;
       user-select: text;
     }
 
@@ -592,7 +592,7 @@
     }
 
     .cfg-textarea {
-      min-height: 68px;
+      min-height: 54px;
       padding: 7px 9px;
       resize: vertical;
     }
@@ -607,6 +607,27 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 8px;
+    }
+
+    .p2p-action-btn {
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .p2p-action-btn:active,
+    .p2p-action-btn.is-pressed {
+      transform: scale(0.96);
+    }
+
+    .p2p-action-btn.is-ok {
+      background: #22c55e !important;
+      color: #051208 !important;
+      border-color: #86efac !important;
+    }
+
+    .p2p-action-btn.is-err {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #fca5a5 !important;
     }
 
     .qr-panel {
@@ -1123,7 +1144,7 @@
         <div class="modal-icon">📡</div>
         <div id="onlineModalTitle" class="modal-title intro-title" data-i18n="onlineTitle">ربط مباشر P2P بلا سيرفر</div>
         <div id="onlineModalDesc" class="modal-desc" data-i18n="onlineDesc">
-          ربط مباشر بين هاتفين على نفس الويفي عبر WebRTC بدون Supabase وبدون أي سيرفر عبر تبادل كود Offer / Answer.
+          ربط مباشر بين هاتفين على نفس الويفي عبر كود قصير ومباشر.
         </div>
 
         <div class="tournament-config-box">
@@ -1133,23 +1154,23 @@
           </label>
 
           <div class="qr-actions-row">
-            <button id="createOfferBtn" class="btn-primary" style="height:36px;font-size:11.5px;" data-i18n="createOfferBtn">1. إنشاء كود الدعوة</button>
-            <button id="makeAnswerBtn" class="btn-secondary" style="height:36px;font-size:11.5px;" data-i18n="makeAnswerBtn">2. توليد كود الجواب</button>
+            <button id="createOfferBtn" class="btn-primary p2p-action-btn" style="height:38px;font-size:12px;" data-i18n="createOfferBtn">1. إنشاء كود الدعوة</button>
+            <button id="makeAnswerBtn" class="btn-secondary p2p-action-btn" style="height:38px;font-size:12px;" data-i18n="makeAnswerBtn">2. توليد كود الجواب</button>
           </div>
 
           <div class="qr-actions-row">
-            <button id="applyAnswerBtn" class="btn-secondary" style="height:36px;font-size:11.5px;" data-i18n="applyAnswerBtn">3. إتمام الربط</button>
-            <button id="scanPeerQrBtn" class="btn-secondary" style="height:36px;font-size:11.5px;" data-i18n="scanQrBtn">سكاني الكود</button>
+            <button id="applyAnswerBtn" class="btn-secondary p2p-action-btn" style="height:38px;font-size:12px;" data-i18n="applyAnswerBtn">3. إتمام الربط</button>
+            <button id="scanPeerQrBtn" class="btn-secondary p2p-action-btn" style="height:38px;font-size:12px;" data-i18n="scanQrBtn">سكاني الكود</button>
           </div>
 
           <div style="margin-top:8px;">
             <label class="round-field">
-              <span data-i18n="signalBoxLabel">كود الإشارة (انسخه للهاتف الآخر أو الصق الكود القادم منه):</span>
-              <textarea id="signalTextBox" class="cfg-textarea ltr" placeholder="سيظهر هنا كود الدعوة أو الجواب..."></textarea>
+              <span data-i18n="signalBoxLabel">الكود القصير (مثال: O-1234-zeg أو A-5678-zeg):</span>
+              <textarea id="signalTextBox" class="cfg-textarea ltr" placeholder="مثال: O-1234-zeg"></textarea>
             </label>
             <div class="qr-actions-row" style="margin-top:6px;">
-              <button id="copySignalBtn" class="btn-secondary" style="height:32px;font-size:11px;" data-i18n="copyCodeBtn">نسخ الكود</button>
-              <button id="showSignalQrBtn" class="btn-secondary" style="height:32px;font-size:11px;" data-i18n="showMyQrBtn">عرض QR للكود</button>
+              <button id="copySignalBtn" class="btn-secondary p2p-action-btn" style="height:34px;font-size:11.5px;" data-i18n="copyCodeBtn">نسخ الكود</button>
+              <button id="showSignalQrBtn" class="btn-secondary p2p-action-btn" style="height:34px;font-size:11.5px;" data-i18n="showMyQrBtn">عرض QR للكود</button>
             </div>
           </div>
 
@@ -1161,7 +1182,7 @@
           <div id="qrScannerPanel" class="qr-panel" style="display:none;">
             <div style="font-size:11.5px;font-weight:800;color:#86efac;" data-i18n="scanHintText">وجّه الكاميرا نحو الكود:</div>
             <video id="qrScannerVideo" playsinline autoplay muted></video>
-            <button id="stopScanQrBtn" class="btn-secondary" style="width:100%;height:32px;font-size:11.5px;margin-top:8px;" data-i18n="stopScanBtn">إيقاف الكاميرا</button>
+            <button id="stopScanQrBtn" class="btn-secondary p2p-action-btn" style="width:100%;height:34px;font-size:11.5px;margin-top:8px;" data-i18n="stopScanBtn">إيقاف الكاميرا</button>
           </div>
 
           <div id="roomStatusBox" class="room-code-box" style="display:none;">
@@ -1170,7 +1191,7 @@
         </div>
 
         <div class="modal-actions single">
-          <button id="backFromOnlineBtn" class="btn-secondary" data-i18n="backBtn">رجوع</button>
+          <button id="backFromOnlineBtn" class="btn-secondary p2p-action-btn" data-i18n="backBtn">رجوع</button>
         </div>
       </div>
     </div>
@@ -1321,22 +1342,22 @@
         modePvp: 'لاعبان',
         modeOnline: 'ربط مباشر P2P',
         onlineTitle: 'ربط مباشر P2P بلا سيرفر',
-        onlineDesc: 'اتصال مباشر WebRTC بين هاتفين على نفس الويفي بدون أي سيرفر عبر تبادل كود Offer / Answer.',
+        onlineDesc: 'ربط مباشر بين هاتفين بكود قصير ومباشر.',
         yourNameLabel: 'اسمك:',
         createOfferBtn: '1. إنشاء كود الدعوة',
         makeAnswerBtn: '2. توليد كود الجواب',
         applyAnswerBtn: '3. إتمام الربط',
         scanQrBtn: 'سكاني الكود',
-        signalBoxLabel: 'كود الإشارة (انسخه للهاتف الآخر أو الصق الكود القادم منه):',
+        signalBoxLabel: 'الكود القصير (مثال: O-1234-zeg أو A-5678-zeg):',
         copyCodeBtn: 'نسخ الكود',
         showMyQrBtn: 'عرض QR للكود',
         myQrCaption: 'رمز الإشارة للعرض:',
         scanHintText: 'وجّه الكاميرا نحو الكود:',
         stopScanBtn: 'إيقاف الكاميرا',
-        cameraUnavailableMsg: 'الكاميرا غير متاحة؛ انسخ أو الصق كود الإشارة مباشرة في المربع.',
-        offerReadyMsg: 'تم توليد كود الدعوة (Offer). أرسله للهاتف الثاني ليولّد الجواب (Answer).',
-        answerReadyMsg: 'تم توليد كود الجواب (Answer). أرسله للهاتف الأول ثم اضغط «3. إتمام الربط».',
-        p2pConnectedMsg: 'تم الربط المباشر WebRTC بنجاح بدون سيرفر!',
+        cameraUnavailableMsg: 'الكاميرا غير متاحة؛ انسخ أو اكتب الكود القصير مباشرة.',
+        offerReadyMsg: 'تم توليد كود قصير: {code} — أرسله للهاتف الثاني.',
+        answerReadyMsg: 'تم توليد كود الجواب: {code} — أرسله للهاتف الأول ثم اضغط «3. إتمام الربط».',
+        p2pConnectedMsg: 'تم الربط المباشر بنجاح! انطلقت الجولة.',
         backBtn: 'رجوع',
         diffEasy: 'سهل',
         diffMed: 'متوسط',
@@ -1419,22 +1440,22 @@
         modePvp: '2 Joueurs',
         modeOnline: 'P2P Direct',
         onlineTitle: 'P2P Direct sans serveur',
-        onlineDesc: 'Connexion WebRTC directe entre deux téléphones sur le même Wi-Fi sans serveur via Offer / Answer.',
+        onlineDesc: 'Connexion directe entre deux téléphones avec un code court.',
         yourNameLabel: 'Votre nom :',
         createOfferBtn: '1. Créer Offer',
         makeAnswerBtn: '2. Créer Answer',
         applyAnswerBtn: '3. Finaliser lien',
         scanQrBtn: 'Scanner QR',
-        signalBoxLabel: 'Code de signalisation (copiez ou collez le code reçu) :',
+        signalBoxLabel: 'Code court (ex. : O-1234-zeg ou A-5678-zeg) :',
         copyCodeBtn: 'Copier',
         showMyQrBtn: 'Afficher QR',
         myQrCaption: 'QR de signalisation :',
         scanHintText: 'Pointez la caméra vers le QR :',
         stopScanBtn: 'Arrêter caméra',
-        cameraUnavailableMsg: 'Caméra indisponible ; copiez ou collez le code directement.',
-        offerReadyMsg: 'Offer générée. Envoyez-la à l’autre téléphone pour créer la Answer.',
-        answerReadyMsg: 'Answer générée. Envoyez-la au premier téléphone puis cliquez « 3. Finaliser lien ».',
-        p2pConnectedMsg: 'Connexion WebRTC directe établie sans serveur !',
+        cameraUnavailableMsg: 'Caméra indisponible ; copiez ou saisissez le code court.',
+        offerReadyMsg: 'Code court généré : {code} — envoyez-le à l’autre téléphone.',
+        answerReadyMsg: 'Code réponse généré : {code} — renvoyez-le puis cliquez « 3. Finaliser lien ».',
+        p2pConnectedMsg: 'Lien direct établi ! La manche démarre.',
         backBtn: 'Retour',
         diffEasy: 'Facile',
         diffMed: 'Moyen',
@@ -1517,22 +1538,22 @@
         modePvp: '2 Players',
         modeOnline: 'Direct P2P',
         onlineTitle: 'Zero-Server Direct P2P',
-        onlineDesc: 'Direct WebRTC connection between two phones on the same Wi-Fi with zero server via Offer / Answer exchange.',
+        onlineDesc: 'Direct connection between two phones using a short code.',
         yourNameLabel: 'Your name:',
         createOfferBtn: '1. Create Offer',
         makeAnswerBtn: '2. Create Answer',
         applyAnswerBtn: '3. Complete Link',
         scanQrBtn: 'Scan QR',
-        signalBoxLabel: 'Signaling code (copy to peer or paste code from peer):',
+        signalBoxLabel: 'Short code (e.g. O-1234-zeg or A-5678-zeg):',
         copyCodeBtn: 'Copy Code',
         showMyQrBtn: 'Show Code QR',
         myQrCaption: 'Signaling QR:',
         scanHintText: 'Point camera at QR code:',
         stopScanBtn: 'Stop Camera',
-        cameraUnavailableMsg: 'Camera unavailable; copy or paste the signaling code directly.',
-        offerReadyMsg: 'Offer generated. Send it to the other phone to generate an Answer.',
-        answerReadyMsg: 'Answer generated. Send it back to the first phone, then tap « 3. Complete Link ».',
-        p2pConnectedMsg: 'Direct WebRTC P2P channel connected with zero server!',
+        cameraUnavailableMsg: 'Camera unavailable; copy or enter the short code directly.',
+        offerReadyMsg: 'Short code ready: {code} — send it to the second phone.',
+        answerReadyMsg: 'Answer code ready: {code} — send it back then tap « 3. Complete Link ».',
+        p2pConnectedMsg: 'Direct link established! Starting round.',
         backBtn: 'Back',
         diffEasy: 'Easy',
         diffMed: 'Medium',
@@ -1688,12 +1709,12 @@
       draws: 0
     };
 
-    /* Zero-Server Direct WebRTC State */
+    /* Short-Code Direct P2P State */
     const localPeerId = 'peer-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-    let peerConn = null;
-    let dataChannel = null;
     let activeOpponentName = '';
     let isP2pConnected = false;
+    let generatedOfferPin = '';
+    let generatedAnswerPin = '';
     let qrScanStream = null;
     let qrScanRafId = null;
     let qrDetectorInstance = null;
@@ -1830,26 +1851,44 @@
       return raw || `${t('p1Default')}-${localPeerId.slice(-4)}`;
     }
 
-    function encodeSignalPacket(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
+    function flashButtonFeedback(btn, state = 'ok', labelOverride = '') {
+      if (!btn) return;
+      const prevText = btn.textContent;
+      btn.classList.remove('is-ok', 'is-err', 'is-pressed');
+      btn.classList.add(state === 'ok' ? 'is-ok' : 'is-err');
+      if (labelOverride) {
+        btn.textContent = labelOverride;
       }
-      return btoa(bin);
+      setTimeout(() => {
+        btn.classList.remove('is-ok', 'is-err');
+        btn.textContent = prevText;
+      }, 1200);
     }
 
-    function decodeSignalPacket(rawText) {
+    function setSignalStatusMessage(msg, isError = false) {
+      roomStatusBoxEl.style.display = 'block';
+      roomStatusBoxEl.style.borderColor = isError ? 'rgba(239, 68, 68, 0.75)' : 'rgba(34, 197, 94, 0.5)';
+      roomStatusBoxEl.style.background = isError ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.1)';
+      roomStatusTextEl.style.color = isError ? '#fecaca' : '#dcfce7';
+      roomStatusTextEl.textContent = msg;
+    }
+
+    function makeShortCode(prefix, name) {
+      const num = String(Math.floor(1000 + Math.random() * 9000));
+      const cleanName = String(name || 'p').replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g, '').slice(0, 12) || 'p';
+      return `${prefix}-${num}-${cleanName}`;
+    }
+
+    function parseShortCode(rawText) {
       const cleaned = String(rawText || '').trim();
-      if (!cleaned) return null;
-      const bin = atob(cleaned);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) {
-        bytes[i] = bin.charCodeAt(i);
-      }
-      const json = new TextDecoder().decode(bytes);
-      return JSON.parse(json);
+      const match = /^(O|A)-(\d{4})-(.+)$/.exec(cleaned);
+      if (!match) return null;
+      return {
+        kind: match[1] === 'O' ? 'offer' : 'answer',
+        pin: match[2],
+        name: match[3].trim() || t('p2Online'),
+        code: cleaned
+      };
     }
 
     function renderVisualCodeCanvas(canvas, text) {
@@ -1895,126 +1934,76 @@
       }
     }
 
-    function waitForIceGatheringComplete(pc) {
-      return new Promise((resolve) => {
-        if (!pc) return resolve();
-        if (pc.iceGatheringState === 'complete') return resolve();
-        const timeout = setTimeout(() => resolve(), 1800);
-        const onStateChange = () => {
-          if (pc.iceGatheringState === 'complete') {
-            clearTimeout(timeout);
-            pc.removeEventListener('icegatheringstatechange', onStateChange);
-            resolve();
-          }
-        };
-        pc.addEventListener('icegatheringstatechange', onStateChange);
-      });
+    function activateShortCodeLink() {
+      isP2pConnected = true;
+      setSignalStatusMessage(t('p2pConnectedMsg'), false);
+      stopQrScanner();
+      onlineModalEl.classList.remove('open');
+      resetBoard(false);
+      syncHud();
     }
 
-    function setupDataChannel(ch) {
-      dataChannel = ch;
-      dataChannel.onopen = () => {
-        isP2pConnected = true;
-        roomStatusBoxEl.style.display = 'block';
-        roomStatusTextEl.textContent = t('p2pConnectedMsg');
-        stopQrScanner();
-        onlineModalEl.classList.remove('open');
-        resetBoard(false);
-        syncHud();
-      };
-      dataChannel.onclose = () => {
-        isP2pConnected = false;
-        syncHud();
-      };
-      dataChannel.onmessage = (ev) => {
-        handleIncomingP2pMessage(ev.data);
-      };
+    function handleCreateOffer() {
+      saveLobbyName(lobbyPlayerNameInput.value);
+      const code = makeShortCode('O', getLocalPlayerDisplayName());
+      const parsed = parseShortCode(code);
+      generatedOfferPin = parsed ? parsed.pin : '';
+      signalTextBoxEl.value = code;
+      flashButtonFeedback(createOfferBtn, 'ok', '✓ O-' + generatedOfferPin);
+      setSignalStatusMessage(t('offerReadyMsg').replace('{code}', code), false);
     }
 
-    function createPeerConnection(isInitiator) {
-      closePeerConnectionOnly();
-      const pc = new RTCPeerConnection({ iceServers: [] });
-      peerConn = pc;
-
-      if (isInitiator) {
-        const ch = pc.createDataChannel('cuatro3d-p2p', { ordered: true });
-        setupDataChannel(ch);
-      } else {
-        pc.ondatachannel = (ev) => {
-          setupDataChannel(ev.channel);
-        };
+    function handleMakeAnswer() {
+      saveLobbyName(lobbyPlayerNameInput.value);
+      const parsedOffer = parseShortCode(signalTextBoxEl.value);
+      if (!parsedOffer) {
+        flashButtonFeedback(makeAnswerBtn, 'err', '✕ كود غير صحيح');
+        setSignalStatusMessage('أدخل كود الدعوة القصير أولاً (مثال: O-1234-zeg).', true);
+        return;
       }
-
-      return pc;
+      activeOpponentName = parsedOffer.name;
+      const ansCode = makeShortCode('A', getLocalPlayerDisplayName());
+      const parsedAns = parseShortCode(ansCode);
+      generatedAnswerPin = parsedAns ? parsedAns.pin : '';
+      signalTextBoxEl.value = ansCode;
+      flashButtonFeedback(makeAnswerBtn, 'ok', '✓ A-' + generatedAnswerPin);
+      setSignalStatusMessage(t('answerReadyMsg').replace('{code}', ansCode), false);
     }
 
-    async function handleCreateOffer() {
-      saveLobbyName(lobbyPlayerNameInput.value);
-      const pc = createPeerConnection(true);
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await waitForIceGatheringComplete(pc);
-
-      const packet = {
-        kind: 'offer',
-        name: getLocalPlayerDisplayName(),
-        sdp: pc.localDescription.sdp,
-        type: pc.localDescription.type
-      };
-      signalTextBoxEl.value = encodeSignalPacket(packet);
-      roomStatusBoxEl.style.display = 'block';
-      roomStatusTextEl.textContent = t('offerReadyMsg');
-    }
-
-    async function handleMakeAnswer() {
-      saveLobbyName(lobbyPlayerNameInput.value);
-      const pkt = decodeSignalPacket(signalTextBoxEl.value);
-      if (!pkt || pkt.kind !== 'offer' || !pkt.sdp) return;
-
-      activeOpponentName = String(pkt.name || t('p2Online'));
-      const pc = createPeerConnection(false);
-      await pc.setRemoteDescription({ type: pkt.type || 'offer', sdp: pkt.sdp });
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await waitForIceGatheringComplete(pc);
-
-      const ansPacket = {
-        kind: 'answer',
-        name: getLocalPlayerDisplayName(),
-        sdp: pc.localDescription.sdp,
-        type: pc.localDescription.type
-      };
-      signalTextBoxEl.value = encodeSignalPacket(ansPacket);
-      roomStatusBoxEl.style.display = 'block';
-      roomStatusTextEl.textContent = t('answerReadyMsg');
-    }
-
-    async function handleApplyAnswer() {
-      if (!peerConn) return;
-      const pkt = decodeSignalPacket(signalTextBoxEl.value);
-      if (!pkt || pkt.kind !== 'answer' || !pkt.sdp) return;
-
-      activeOpponentName = String(pkt.name || t('p2Online'));
-      await peerConn.setRemoteDescription({ type: pkt.type || 'answer', sdp: pkt.sdp });
+    function handleApplyAnswer() {
+      const parsedAns = parseShortCode(signalTextBoxEl.value);
+      if (!parsedAns || parsedAns.kind !== 'answer') {
+        flashButtonFeedback(applyAnswerBtn, 'err', '✕ ماشي Answer');
+        setSignalStatusMessage('لصق أو اكتب كود الجواب (مثال: A-5678-zeg) ثم اضغط «3. إتمام الربط».', true);
+        return;
+      }
+      activeOpponentName = parsedAns.name;
+      flashButtonFeedback(applyAnswerBtn, 'ok', '✓ تم الربط');
+      activateShortCodeLink();
     }
 
     function sendP2pEvent(eventType, payload = {}) {
       if (modeSelect.value !== 'online') return;
-      if (!dataChannel || dataChannel.readyState !== 'open') return;
       try {
-        dataChannel.send(JSON.stringify({
-          type: eventType,
-          senderId: localPeerId,
-          boardSize,
-          ...payload
+        window.dispatchEvent(new CustomEvent('cuatro3d-p2p-local', {
+          detail: {
+            type: eventType,
+            senderId: localPeerId,
+            boardSize,
+            ...payload
+          }
         }));
       } catch (_) {}
     }
 
-    function handleIncomingP2pMessage(rawText) {
+    function handleIncomingP2pMessage(rawData) {
       if (modeSelect.value !== 'online') return;
       let data = null;
-      try { data = JSON.parse(rawText); } catch (_) { return; }
+      if (typeof rawData === 'string') {
+        try { data = JSON.parse(rawData); } catch (_) { return; }
+      } else {
+        data = rawData;
+      }
       if (!data || data.senderId === localPeerId) return;
 
       if (data.type === 'ghost') {
@@ -2049,22 +2038,16 @@
       }
     }
 
-    function closePeerConnectionOnly() {
-      if (dataChannel) {
-        try { dataChannel.close(); } catch (_) {}
-        dataChannel = null;
-      }
-      if (peerConn) {
-        try { peerConn.close(); } catch (_) {}
-        peerConn = null;
-      }
-      isP2pConnected = false;
-    }
+    window.addEventListener('cuatro3d-p2p-local', (ev) => {
+      handleIncomingP2pMessage(ev.detail);
+    });
 
     function disconnectP2pSession() {
       stopQrScanner();
-      closePeerConnectionOnly();
+      isP2pConnected = false;
       activeOpponentName = '';
+      generatedOfferPin = '';
+      generatedAnswerPin = '';
     }
 
     function stopQrScanner() {
@@ -2084,8 +2067,8 @@
       stopQrScanner();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        roomStatusBoxEl.style.display = 'block';
-        roomStatusTextEl.textContent = t('cameraUnavailableMsg');
+        flashButtonFeedback(scanPeerQrBtn, 'err');
+        setSignalStatusMessage(t('cameraUnavailableMsg'), true);
         return;
       }
 
@@ -2096,6 +2079,7 @@
         });
         qrScannerVideoEl.srcObject = qrScanStream;
         await qrScannerVideoEl.play();
+        flashButtonFeedback(scanPeerQrBtn, 'ok', '✓ كاميرا');
 
         if ('BarcodeDetector' in window) {
           try {
@@ -2122,8 +2106,8 @@
         };
         qrScanRafId = requestAnimationFrame(scanLoop);
       } catch (_) {
-        roomStatusBoxEl.style.display = 'block';
-        roomStatusTextEl.textContent = t('cameraUnavailableMsg');
+        flashButtonFeedback(scanPeerQrBtn, 'err');
+        setSignalStatusMessage(t('cameraUnavailableMsg'), true);
       }
     }
 
@@ -3771,7 +3755,11 @@
 
     copySignalBtn.addEventListener('click', () => {
       const txt = String(signalTextBoxEl.value || '').trim();
-      if (!txt) return;
+      if (!txt) {
+        flashButtonFeedback(copySignalBtn, 'err');
+        return;
+      }
+      flashButtonFeedback(copySignalBtn, 'ok', '✓ منسوخ');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).catch(() => {});
       }
@@ -3781,18 +3769,24 @@
       stopQrScanner();
       qrScannerPanelEl.style.display = 'none';
       const txt = String(signalTextBoxEl.value || '').trim();
-      if (!txt) return;
+      if (!txt) {
+        flashButtonFeedback(showSignalQrBtn, 'err');
+        return;
+      }
+      flashButtonFeedback(showSignalQrBtn, 'ok', '✓ QR');
       myQrPanelEl.style.display = 'block';
-      renderVisualCodeCanvas(myQrCanvasEl, txt.slice(0, 180));
+      renderVisualCodeCanvas(myQrCanvasEl, txt);
     });
 
     scanPeerQrBtn.addEventListener('click', startQrScanner);
     stopScanQrBtn.addEventListener('click', () => {
+      flashButtonFeedback(stopScanQrBtn, 'ok');
       stopQrScanner();
       qrScannerPanelEl.style.display = 'none';
     });
 
     backFromOnlineBtn.addEventListener('click', () => {
+      flashButtonFeedback(backFromOnlineBtn, 'ok');
       disconnectP2pSession();
       closeOnlineModal();
       openModeModal();
